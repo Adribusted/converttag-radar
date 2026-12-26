@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare anonymous Shopify test orders and GA4 purchase events locally. Check IDs, currencies, amounts and missing rows without uploading files.">
+<meta name="theme-color" content="#f9f8f3">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23084c41'/%3E%3Cpath d='M7 16l6 6L25 10' stroke='%23cff682' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<title>Free purchase event checker · ConvertTag</title>
+<link rel="stylesheet" href="main.css">
+<link rel="stylesheet" href="work.css"><script src="check.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="mark" viewBox="0 0 40 40"><path fill="currentColor" d="M3 9a6 6 0 016-6h14l14 14a5 5 0 010 7L24 37a5 5 0 01-7 0L3 23Z"/><circle cx="10" cy="10" r="2.5" fill="#f9f8f3"/><path fill="none" stroke="#d5f699" stroke-width="3.6" d="M13 21l6 6 10-11"/></symbol>
+ <symbol id="arrow" viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+ <symbol id="doc" viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM12 2v5h4M7 10h6m-6 4h4" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="shell">
+ <a class="brand" href="./index.html"><svg aria-hidden="true"><use href="#mark"/></svg>ConvertTag</a>
+ <nav aria-label="Main"><a href="sample.html">Sample report</a><a aria-current="page" href="check.html">Free checker</a><a href="./index.html#scope">Pricing</a></nav>
+ <a class="outline" href="./index.html#ask">Ask about my store <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+</header>
+<main id="main" class="work check"><div class="work-head"><div class="eyebrow"><i></i> Local worksheet</div><h1>Check your <em>purchase events.</em></h1>
+<p>Compare the expected purchase value with raw purchase events captured for one GA4 web property. Each row uses an anonymous transaction ID. The examples are fictional.</p></div><div class="workbar"><span id="mode">Example</span></div>
+<noscript>Enable JavaScript in this browser to compare rows.</noscript><div class="tools"><button id="before" aria-pressed="true">Example run</button><button id="after" aria-pressed="false">Example retest</button><button id="custom">Enter test rows</button><button id="print">Print results</button></div>
+<div id="totals" tabindex="-1" aria-live="polite"></div>
+<div class="wrap"><table><thead><tr><th>Test ID</th><th>Expected</th><th>Observed events</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="note">A repeated ID needs review. GA4 can deduplicate events with the same transaction ID. An absent event may reflect consent, timing or incomplete capture. A matching row only confirms the data shown here.</p>
+<details id="panel"><summary>Use anonymized test data</summary>
+<p>Use one completed test window, one currency per order and the same definition of value. Map the same order and event to the same anonymous ID. Use only test IDs, amounts, currency codes and eligibility. Omit all personal data, real order IDs and credentials. This page processes the rows in your browser. It sends nothing to ConvertTag. Clear the fields when you finish.</p>
+<p class="note">Enter comma-separated rows without headings. Use up to 250 lines per side, a decimal point and up to two decimal places. For the final order field use <b>yes</b> if the event is expected, <b>no</b> if excluded or <b>unknown</b> to request review. Empty events are allowed.</p>
+<div class="edit">
+<label>Control orders<small>Test ID, value, currency, expected</small><textarea spellcheck="false" autocomplete="off" id="left" maxlength="18000"></textarea></label>
+<label>Observed events<small>Test ID, value, currency</small><textarea spellcheck="false" autocomplete="off" id="right" maxlength="18000"></textarea></label>
+</div>
+<div class="group"><button class="hot" id="run">Compare rows</button><button id="clear">Clear inputs</button></div><p id="err" role="alert"></p>
+</details>
+<div class="advice"><strong>What still needs verification</strong><p>Trace each exception to its source. In Google Ads, check which purchase actions the relevant campaign actually uses for bidding, including any custom goals. Confirm whether a direct tag and a GA4 import measure the same purchase. Get approval before changes and repeat a controlled checkout and confirmation-page reload.</p></div>
+<p class="note">This worksheet works offline. It has no Shopify or Google connection and cannot verify attribution, campaign settings or customer revenue.</p>
+<div class="endlinks"><a class="primary" href="index.html#ask">Ask about a finding</a><a class="plain" href="sample.html">See a sample diagnostic →</a><a class="plain" href="index.html#scope">See pricing →</a></div></main><footer class="shell"><a class="brand" href="./index.html"><svg aria-hidden="true"><use href="#mark"/></svg>ConvertTag</a><p>Independent service, unaffiliated with Shopify or Google.</p><a href="#main">Back to top ↑</a></footer>
+</body></html>

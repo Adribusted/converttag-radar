@@ -1,377 +1,128 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ConvertTag | Stacked-Signal Deal Radar for Shopify & Paid-Media Agencies</title>
-  <meta name="description" content="Exclusive stacked-signal DTC brand leads with verified direct decision-maker emails for Shopify, CRO, and Paid-Media agencies. Zero logins required." />
-  <style>
-    :root {
-      --bg: #0b0f17;
-      --surface: #121826;
-      --surface-2: #182133;
-      --border: #243047;
-      --text: #eef2f7;
-      --muted: #9aa7bd;
-      --accent: #34d399;
-      --accent-dark: #059669;
-      --white: #ffffff;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: inherit; text-decoration: none; }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
-    header {
-      border-bottom: 1px solid var(--border);
-      padding: 20px 0;
-    }
-    .nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-    .brand {
-      font-weight: 700;
-      font-size: 18px;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-      display: inline-block;
-    }
-    .nav-links {
-      display: flex;
-      gap: 24px;
-      font-size: 14px;
-      color: var(--muted);
-      align-items: center;
-    }
-    .nav-links a:hover { color: var(--white); }
-    .btn {
-      display: inline-block;
-      background: var(--accent);
-      color: #062117;
-      font-weight: 700;
-      font-size: 15px;
-      padding: 12px 22px;
-      border-radius: 8px;
-      transition: background 0.15s ease;
-      text-align: center;
-    }
-    .btn:hover { background: #4ade80; }
-    .btn-outline {
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-outline:hover { background: var(--surface-2); }
-    .hero {
-      padding: 76px 0 56px;
-      max-width: 780px;
-    }
-    .eyebrow {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      background: rgba(52, 211, 153, 0.1);
-      border: 1px solid rgba(52, 211, 153, 0.25);
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 20px;
-    }
-    h1 {
-      font-size: clamp(32px, 5vw, 48px);
-      line-height: 1.12;
-      letter-spacing: -0.03em;
-      margin-bottom: 20px;
-      color: var(--white);
-    }
-    .lead {
-      font-size: 18px;
-      color: var(--muted);
-      margin-bottom: 30px;
-      max-width: 660px;
-    }
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      align-items: center;
-    }
-    .subnote {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 14px;
-    }
-    section { padding: 56px 0; border-top: 1px solid var(--border); }
-    h2 {
-      font-size: 26px;
-      letter-spacing: -0.02em;
-      margin-bottom: 12px;
-      color: var(--white);
-    }
-    .section-sub {
-      color: var(--muted);
-      margin-bottom: 32px;
-      max-width: 640px;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 20px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
-    }
-    .card h3 {
-      font-size: 17px;
-      margin-bottom: 10px;
-      color: var(--white);
-    }
-    .card p {
-      font-size: 14px;
-      color: var(--muted);
-    }
-    .sample-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 26px;
-      font-size: 14px;
-    }
-    .sample-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .pill {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-    .pill-green {
-      border-color: rgba(52, 211, 153, 0.35);
-      color: var(--accent);
-    }
-    .sample-row {
-      margin-bottom: 10px;
-      color: var(--muted);
-    }
-    .sample-row strong { color: var(--white); }
-    .price-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 28px 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .price-card.featured {
-      border-color: rgba(52, 211, 153, 0.55);
-      background: linear-gradient(180deg, #142228 0%, #121826 100%);
-    }
-    .price-tag {
-      font-size: 36px;
-      font-weight: 800;
-      color: var(--white);
-      margin: 12px 0 6px;
-      letter-spacing: -0.02em;
-    }
-    .price-tag span {
-      font-size: 15px;
-      font-weight: 500;
-      color: var(--muted);
-    }
-    .price-list {
-      list-style: none;
-      margin: 18px 0 24px;
-      font-size: 14px;
-      color: var(--muted);
-    }
-    .price-list li {
-      padding: 6px 0;
-      border-bottom: 1px solid rgba(36, 48, 71, 0.6);
-    }
-    .price-list li:last-child { border-bottom: none; }
-    .guarantee {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
-      margin-top: 28px;
-      font-size: 14px;
-      color: var(--muted);
-    }
-    .guarantee strong { color: var(--white); }
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 36px 0 48px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .foot-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 16px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ConvertTag | Project ideas for Shopify and paid media agencies</title>
+<meta name="description" content="See the work behind a brand’s hiring plans. Get three sample opportunities for your agency, each with a public source and a specific project to pitch.">
+<meta name="theme-color" content="#0a1719">
+<style>
+:root{color-scheme:dark;--paper:#0a1719;--ink:#f3f6f1;--mint:#74e4b3;--muted:#a9bebc;--line:#294043;--box:#112427}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:4px}button,select{font:inherit;color:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:5px}
+header,main,footer{width:min(1120px,90%);margin:auto}header,nav,.logo,footer,.actions,.cap,.row{display:flex;align-items:center}
+header,footer,.cap,.row{justify-content:space-between}
+header{padding:24px 0;border-bottom:1px solid var(--line)}
+.logo{gap:10px;text-decoration:none;font-size:21px;font-weight:720;letter-spacing:-.8px}
+nav{gap:28px;color:var(--muted);font-size:14px}
+nav a{text-decoration:none}nav a:hover,footer a:hover{color:var(--mint)}
+small,.kicker,.tag{font:600 11px/1.5 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:1.5px;color:var(--mint)}
+.hero{padding:clamp(56px,7.2vw,94px) 0;display:grid;grid-template-columns:1.04fr 1fr;gap:6%;align-items:center}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:620;letter-spacing:-.045em;line-height:1.08}
+h1{font-size:clamp(46px,5.2vw,69px);margin:17px 0 22px;max-width:16ch}
+h1 span{color:var(--mint)}.lede{font-size:18px;line-height:1.52;color:var(--muted);max-width:43ch}
+.actions{gap:22px;flex-wrap:wrap;margin-top:30px}
+.btn{color:#062820;background:var(--mint);border-radius:8px;font-weight:680;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;gap:18px;padding:14px 21px;line-height:1.2}
+.btn:hover{background:#94f5cd} .quiet{font-size:13px;color:var(--muted);margin-top:13px}
+.panel{background:var(--box);border:1px solid #304b4e;border-radius:16px;overflow:hidden;box-shadow:0 20px 48px #0002}
+.cap{padding:17px 24px;border-bottom:1px solid var(--line);gap:8px}
+.cap small{color:var(--muted);letter-spacing:1px}
+.switch{display:flex;padding:4px;background:#08191b;border-radius:9px;gap:2px}
+.switch button{font-size:13px;font-weight:600;padding:7px 13px;border:none;background:transparent;border-radius:6px;color:var(--muted)}
+.switch button[aria-pressed=true]{background:#274941;color:var(--mint)}
+article{padding:25px 26px 23px}
+article h2{font-size:29px}article section{padding-top:18px}
+article p{margin-top:6px;color:#d6e3df;font-size:15px}
+.row{gap:18px}.source{font-size:13px;color:var(--mint);white-space:nowrap}
+article .quiet{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.offer,.steps{border-top:1px solid var(--line);padding:58px 0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:5%}
+.steps h3{margin:9px 0;font-size:23px;letter-spacing:-.03em}.steps p,.offer p{color:var(--muted);font-size:15px}
+.offer{display:grid;grid-template-columns:1.02fr 1fr;gap:8%;align-items:start}
+.offer h2{font-size:37px;margin:13px 0 16px}.price{margin-top:15px}
+.request{padding:24px;background:var(--box);border:1px solid var(--line);border-radius:13px}
+label{display:block;font-weight:600;font-size:15px}
+select{border:1px solid #456063;background:var(--paper);border-radius:7px;margin:10px 0 13px;padding:12px;width:100%;font-size:16px}
+.request .btn{width:100%}.request .quiet{font-size:13px;line-height:1.6}.email{color:var(--mint);overflow-wrap:anywhere}
+details{border-top:1px solid var(--line);padding:18px 0}summary{cursor:pointer;font-weight:570}details p{margin:10px 0;color:var(--muted);max-width:80ch}
+footer{margin-top:30px;border-top:1px solid var(--line);padding:24px 0 35px;font-size:13px;color:var(--muted);gap:15px;flex-wrap:wrap}
+@media(max-width:920px){.hero{gap:32px;grid-template-columns:1fr 1.06fr}.cap{padding:14px}.cap small{font-size:10px}.switch button{padding:7px 9px}article{padding:22px}.offer{gap:4%}}
+@media(max-width:770px){.hero,.offer,.steps{grid-template-columns:1fr;gap:32px;padding:40px 0}.logo{font-size:19px}.logo svg{width:25px}nav{font-size:13px;gap:14px}nav a:first-child{display:none}h1{font-size:clamp(40px,9vw,58px);max-width:17ch}.lede{font-size:17px}.offer h2{font-size:32px}.steps{gap:24px}article{padding:19px}.request{padding:18px}.actions{margin-top:23px}.cap{flex-wrap:wrap}.price{margin-top:12px}.row{flex-wrap:wrap;gap:9px}footer{gap:7px}}
+@media(max-width:375px){.cap small{display:none}.switch,.switch button{flex:1}.source{font-size:12px}nav a:nth-child(2){display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
-  <header>
-    <div class="wrap nav">
-      <div class="brand"><span class="dot"></span> ConvertTag Deal Radar</div>
-      <div class="nav-links">
-        <a href="#how-it-works">How it works</a>
-        <a href="#sample">Sample drop</a>
-        <a href="#pricing">Pricing</a>
-        <a href="https://buy.stripe.com/6oU5kDag68CV407g9afbq03" class="btn" style="padding:8px 16px;font-size:13px;">Start $49 Pilot</a>
-      </div>
-    </div>
-  </header>
-
-  <main class="wrap">
-    <div class="hero">
-      <div class="eyebrow">For Shopify, CRO & Paid-Media Agencies</div>
-      <h1>Exclusive DTC brands with live hiring budgets, delivered ready to pitch.</h1>
-      <p class="lead">
-        Stop burning 15 hours a week inside Clay tables or pitching the same static Apollo lists as 200 other agencies.
-        ConvertTag tracks US and UK brands hitting stacked hiring and storefront signals, verifies direct decision-maker emails,
-        and locks each account exclusively to your agency.
-      </p>
-      <div class="hero-actions">
-        <a href="https://buy.stripe.com/6oU5kDag68CV407g9afbq03" class="btn">Start $49 7-Day Live Pilot (10 Exclusive Accounts)</a>
-        <a href="#pricing" class="btn btn-outline">View Monthly Plans</a>
-      </div>
-      <div class="subnote">First batch delivered same day. Zero passwords or LinkedIn logins needed. Full $49 refund if the leads are not a clear fit.</div>
-    </div>
-
-    <section id="how-it-works">
-      <h2>Why stacked signals beat static lead lists</h2>
-      <p class="section-sub">Single job-board scrapes are noisy and overcrowded. Every brand in your drop must pass multiple live intent checks before it ever reaches your inbox.</p>
-      <div class="grid-3">
-        <div class="card">
-          <h3>1. Verified Hiring & Budget Proof</h3>
-          <p>We isolate DTC brands whose Shopify Developer, CRO, or Paid Media roles have sat unfilled for 30+ days, or were cross-posted across LinkedIn and Indeed with published $75k to $150k/yr budgets.</p>
-        </div>
-        <div class="card">
-          <h3>2. Live Storefront & Stack Check</h3>
-          <p>Every brand is checked live on its storefront for Shopify/Shopify Plus, active Meta and TikTok pixels, Klaviyo, and real operational signals so you pitch with concrete context.</p>
-        </div>
-        <div class="card">
-          <h3>3. Strict Exclusivity & 2-Vendor Verify</h3>
-          <p>Every direct Head of E-Commerce, VP Marketing, or Founder email passes Hunter (valid) plus BounceBan (good, non-catch-all). Paid accounts are locked exclusively to your agency, never resold.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="sample">
-      <h2>What arrives in your inbox</h2>
-      <p class="section-sub">No complex dashboard to log into. Clean plain-text and CSV drops straight to your inbox or Slack, ready for your team to pitch immediately.</p>
-      <div class="sample-box">
-        <div class="sample-meta">
-          <span class="pill pill-green">Verified Stacked Signal</span>
-          <span class="pill">Shopify DTC Brand</span>
-          <span class="pill">Active Meta Pixel + Klaviyo</span>
-          <span class="pill">Locked Exclusive</span>
-        </div>
-        <div class="sample-row"><strong>Signal:</strong> Cross-posted Shopify Developer role across LinkedIn and Indeed with a published $100k to $120k/yr budget (3 active listings).</div>
-        <div class="sample-row"><strong>Direct Decision Makers:</strong> 1 to 2 double-verified contacts (VP E-Commerce / Head of Digital) with direct work emails and LinkedIn profiles (strict non-catch-all check).</div>
-        <div class="sample-row" style="margin-bottom:0;"><strong>Ready-to-Send Pitch Angle:</strong> Short, plain-English 2-line opener referencing their open hiring gap so you offer immediate sprint velocity while HR keeps interviewing.</div>
-      </div>
-    </section>
-
-    <section id="pricing">
-      <h2>Simple, zero-call self-serve pricing</h2>
-      <p class="section-sub">Start with a 7-day pilot to verify lead quality on your own outbound, or jump straight onto a monthly feed. Cancel anytime with one email.</p>
-      <div class="grid-3">
-        <div class="price-card featured">
-          <div>
-            <h3>7-Day Live Pilot</h3>
-            <div class="price-tag">$49 <span>one-time</span></div>
-            <p style="font-size:13px;color:var(--muted);">Test lead quality with zero commitment.</p>
-            <ul class="price-list">
-              <li>10 exclusive stacked-signal accounts</li>
-              <li>5 delivered same day + 5 on Day 3</li>
-              <li>Double-verified direct DM emails</li>
-              <li>Live hiring & storefront proof</li>
-              <li>Full $49 refund if not a clear fit</li>
-            </ul>
-          </div>
-          <a href="https://buy.stripe.com/6oU5kDag68CV407g9afbq03" class="btn">Start $49 Pilot</a>
-        </div>
-
-        <div class="price-card">
-          <div>
-            <h3>Starter Radar</h3>
-            <div class="price-tag">$299 <span>/ month</span></div>
-            <p style="font-size:13px;color:var(--muted);">Steady weekly pipeline for lean agencies.</p>
-            <ul class="price-list">
-              <li>25 exclusive accounts / month</li>
-              <li>~50 double-verified DM contacts</li>
-              <li>Weekly email + CSV delivery</li>
-              <li>2-for-1 bounce replacement</li>
-              <li>30-day Month-1 refund guarantee</li>
-            </ul>
-          </div>
-          <a href="https://buy.stripe.com/8x228r87Y7yReEL3mofbq04" class="btn btn-outline">Start Starter ($299/mo)</a>
-        </div>
-
-        <div class="price-card">
-          <div>
-            <h3>Growth Radar</h3>
-            <div class="price-tag">$499 <span>/ month</span></div>
-            <p style="font-size:13px;color:var(--muted);">High-volume exclusive deal flow.</p>
-            <ul class="price-list">
-              <li>60 exclusive accounts / month</li>
-              <li>100% single-agency exclusivity lock</li>
-              <li>Custom vertical & tech filters</li>
-              <li>Email, Slack, or webhook push</li>
-              <li>30-day Month-1 refund guarantee</li>
-            </ul>
-          </div>
-          <a href="https://buy.stripe.com/28E28r3RI5qJeEL9KMfbq05" class="btn btn-outline">Start Growth ($499/mo)</a>
-        </div>
-      </div>
-
-      <div class="guarantee">
-        <strong>Double Risk-Reversal Guarantee:</strong> Every verified email comes with automatic 2-for-1 replacement if it ever bounces.
-        On the $49 pilot, if the 10 accounts are not a clear fit for your agency, reply once for a 100% refund.
-        On Starter or Growth, if your first 30 days do not meet your quality bar, email one line for a full Month-1 refund.
-        Prefer an invoice instead of card checkout? Email <a href="mailto:amanda@converttag.com" style="color:var(--accent);text-decoration:underline;">amanda@converttag.com</a>.
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="wrap foot-row">
-      <div>ConvertTag Deal Radar, operated by Adrian Melchior-Bonnet. All rights reserved.</div>
-      <div>Questions or support: <a href="mailto:amanda@converttag.com" style="color:var(--text);">amanda@converttag.com</a></div>
-    </div>
-  </footer>
-</body>
-</html>
+<header>
+<a class="logo" href="#" aria-label="ConvertTag home"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M27 9a13 13 0 1 0 0 14" stroke="#74e4b3" stroke-width="3.3" stroke-linecap="round"/><path d="M21 11a7 7 0 1 0 0 10" stroke="#74e4b3" stroke-width="3" stroke-linecap="round"/><circle cx="25.5" cy="16" r="3.4" fill="#74e4b3"/></svg>ConvertTag</a>
+<nav aria-label="Main"><a href="#process">How it works</a><a href="#pricing">Pricing</a><a href="#sample" style="color:var(--mint)">Get a sample ↗</a></nav>
+</header>
+<main>
+<div class="hero">
+<div>
+<div class="kicker">Agency deal radar</div>
+<h1>Find a project <span>worth pitching.</span></h1>
+<p class="lede">We read brand job postings and check their storefronts to find specific projects your Shopify or paid media team could offer.</p>
+<div class="actions"><a class="btn" href="#sample">Get three examples <span aria-hidden="true">→</span></a></div>
+<p class="quiet">Free sample · No card or sales call required</p>
+</div>
+<div class="panel" id="examples">
+<div class="cap"><small>Sample brief</small><div class="switch" role="group" aria-label="Choose example"><button type="button" id="shopify-tab" aria-pressed="true" aria-controls="shopify">Shopify</button><button type="button" id="paid-tab" aria-pressed="false" aria-controls="paid">Paid media</button></div></div>
+<div aria-live="polite">
+<article id="shopify">
+<div class="row"><h2>Sigma Beauty</h2><a class="source" href="https://www.linkedin.com/jobs/view/4475484630/" target="_blank" rel="noopener noreferrer">View posting ↗</a></div>
+<section><small>What we found</small><p>Sigma’s Shopify Plus developer description covers theme updates, promotional campaigns and product launches.</p></section>
+<section><small>Project to offer</small><p>A mobile launch check. Test a promotion from the product page through checkout, then show the team any issues with discount codes or bundles.</p></section>
+<section><small>Question to ask</small><p>“Who checks the mobile purchase flow when your team has several launches in the same week?”</p></section>
+<p class="quiet">Public research example. A job description can suggest work to explore. It doesn’t establish that a brand is seeking an agency.</p>
+</article>
+<article id="paid" hidden>
+<div class="row"><h2>Comfrt</h2><a class="source" href="https://www.indeed.com/viewjob?jk=fe4ad53a98e3a9fb" target="_blank" rel="noopener noreferrer">View posting ↗</a></div>
+<section><small>What we found</small><p>Comfrt’s analytics posting describes comparing ad platform data with Shopify, Northbeam and finance reports.</p></section>
+<section><small>Project to offer</small><p>A one-week reporting audit. Trace orders to campaigns and explain where platforms count the same purchase twice.</p></section>
+<section><small>Question to ask</small><p>“When Shopify and the ad platforms disagree, how does your team decide which numbers to use for next week’s budget?”</p></section>
+<p class="quiet">Public research example. A job description can suggest work to explore. It doesn’t establish that a brand is seeking an agency.</p>
+</article>
+</div>
+</div>
+</div>
+<section class="steps" id="process" aria-label="How it works">
+<div><small>01 / Focus</small><h3>Describe a good client</h3><p>Tell us which services you sell, the markets you cover and what makes a brand a good fit.</p></div>
+<div><small>02 / Review</small><h3>Check three examples</h3><p>Review the evidence, a role to approach and a concrete project idea for each brand. Tell us what you’d change.</p></div>
+<div><small>03 / Decide</small><h3>Choose a paid batch</h3><p>We confirm availability and scope before taking payment. Paid batches include verified work emails and a source for each opportunity.</p></div>
+</section>
+<section class="offer" id="pricing">
+<div><div class="kicker">Start with a sample</div>
+<h2>$49 for 10 exclusive brands</h2>
+<p>We reserve all ten matches for the pilot before inviting you to pay. You get five on the payment date and five on day three. If they don’t fit the agreed brief, ask for a full pilot refund.</p>
+<p class="price">Monthly options start at $299 for 25 brands or $499 for 60. We confirm capacity for your niche first.</p></div>
+<div id="sample" class="request">
+<label for="service">What does your agency sell?</label>
+<select id="service"><option value="shopify">Shopify development or CRO</option><option value="paid">Paid media or analytics</option><option value="other">Another agency service</option></select>
+<a id="request" class="btn" href="mailto:amanda@converttag.com?subject=ConvertTag%20sample%20request">Request my sample by email ↗</a>
+<p class="quiet">Your email app will open with a draft. Add your agency website and ideal client, then send it to <a class="email" href="mailto:amanda@converttag.com">amanda@converttag.com</a>.</p>
+</div>
+</section>
+<details><summary>What does exclusive mean?</summary><p>We don’t sell a paid brand to another agency. Public and sample examples are kept separate from all paid batches. We don’t promise introductions, replies or a contract.</p></details>
+<details><summary>What if a contact bounces or the batch doesn’t fit?</summary><p>Forward a bounce and we’ll replace that contact with two verified contacts. The pilot includes a full fit guarantee. Monthly plans include a first-month refund on request within 30 days. You can cancel by email.</p></details>
+</main>
+<footer><span>ConvertTag Deal Radar · Operated by Adrian Melchior-Bonnet</span><a href="mailto:amanda@converttag.com">amanda@converttag.com</a></footer>
+<script>
+const picker=document.getElementById('service');
+function selectBrief(key){
+  picker.value=key;
+  for(const item of ['shopify','paid']){
+    const active=item===(key==='paid'?'paid':'shopify');
+    document.getElementById(item).hidden=!active;
+    document.getElementById(item+'-tab').setAttribute('aria-pressed',String(active));
+  }
+  const service=picker.selectedOptions[0].textContent;
+  const subject='ConvertTag sample request - '+service;
+  const body='Hi Amanda,\r\n\r\nI would like to review three examples for our agency.\r\n\r\nService: '+service+'\r\nAgency website: \r\nIdeal client and market: \r\n\r\nThank you!';
+  document.getElementById('request').href='mailto:amanda@converttag.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+}
+for(const key of ['shopify','paid'])document.getElementById(key+'-tab').addEventListener('click',()=>selectBrief(key));
+picker.addEventListener('change',()=>selectBrief(picker.value));
+selectBrief(location.hash==='#paid'?'paid':'shopify');
+</script></body></html>

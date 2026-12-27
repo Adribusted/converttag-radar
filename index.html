@@ -27,7 +27,7 @@
 <header class="shell">
  <a class="brand" href="./index.html"><svg aria-hidden="true"><use href="#mark"/></svg>ConvertTag</a>
  <nav aria-label="Main"><a href="sample.html">Sample report</a><a href="check.html">Free checker</a><a href="#scope">Pricing</a></nav>
- <a class="outline" href="#ask">Ask about my store <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+ <a class="outline" href="#ask">Free fit check <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
 </header>
 <main id="main">
 <section class="hero shell">
@@ -73,7 +73,7 @@
 <section class="shell tool">
  <div><div class="eyebrow">Free worksheet</div>
  <h2>Already have test orders?</h2>
- <p>Compare anonymous test IDs, amounts and currencies in your browser. Try the example or use your own test rows. The worksheet sends no rows to us.</p></div>
+ <p>Compare anonymous test IDs, amounts and currencies in your browser. The worksheet sends no rows to us.</p><a class="plain case-link" href="shopify-vs-ga4-revenue.html">Why a $92 order can show $80 in GA4 →</a></div>
  <a class="outline" href="check.html">Open the free checker <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
 </section>
 <section class="shell directory" aria-label="Free campaign tools"><h2>Free campaign tools</h2><a href="google-ads-tracking-template.html"><b>Google Ads tracking template →</b>Build a tagged link and preview a click.</a><a href="break-even-roas-calculator.html"><b>Break-even ROAS calculator →</b>See how an extra purchase changes your return.</a></section>
@@ -100,14 +100,18 @@
  <details><summary>What do I share?</summary><p>Start with your public store domain and the symptom. Never send passwords, customer records or payment details. We use your message to assess and deliver this service. Stripe handles card details. Ask us by email about access or deletion of your inquiry.</p></details>
 </div></section>
 <section class="shell contact" id="ask">
- <div><div class="eyebrow">No card needed</div><h2>Is this a fit for my store?</h2><p>Tell us what changed. We’ll tell you whether a purchase check can answer your question.</p>
- <a class="plain" href="mailto:amanda@converttag.com?subject=Shopify%20purchase%20check">amanda@converttag.com</a></div>
+ <div><div class="eyebrow">Free · No card needed</div><h2>What should I check first?</h2>
+ <p>Answer three questions about your Shopify setup. We’ll email you one test to try and tell you whether a $99 review would help.</p>
+ <a class="primary" id="fit" href="https://buy.stripe.com/8x24gz2NE2ex2W34qsfbq07?client_reference_id=fit_home" rel="noreferrer">Request a free fit check <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+ <p class="micro">Stripe hosts the $0 form and collects your email and answers. No payment, reservation or mailing list. We use your details only to respond.</p></div>
  <div class="draft">
+  <h3>Prefer to write to us?</h3>
+  <p class="micro">Use this draft or email <a href="mailto:amanda@converttag.com?subject=Shopify%20purchase%20check">amanda@converttag.com</a>.</p>
   <label for="issue">What are you seeing?</label>
   <select id="issue"><option value="duplicate">Possibly duplicated purchases</option><option value="missing">Missing purchases</option><option value="value">Wrong amount or currency</option><option value="review">Checking after a change</option></select>
   <label for="domain">Public store domain <span>optional</span></label>
   <input id="domain" type="text" inputmode="url" autocomplete="off" maxlength="100" placeholder="yourstore.com" spellcheck="false" aria-describedby="form-message">
-  <div class="buttons"><a class="primary" id="draft" href="mailto:amanda@converttag.com?subject=Shopify%20purchase%20check">Open email draft <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a><button id="copy" type="button" class="plain">Copy message</button></div>
+  <div class="buttons"><a class="outline" id="draft" href="mailto:amanda@converttag.com?subject=Shopify%20purchase%20check">Open email draft <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a><button id="copy" type="button" class="plain">Copy message</button></div>
   <p class="micro" id="form-message" role="status">Review and send from your email app. Leave out customer data.</p>
   <textarea id="fallback" aria-label="Email text to copy" rows="6" hidden readonly></textarea>
  </div>

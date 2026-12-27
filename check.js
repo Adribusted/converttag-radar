@@ -54,4 +54,14 @@ function show(n){
 function demo(n){left.value=samples[0];right.value=samples[n+1];show(n)}
 function reset(){choose(-1);output.replaceChildren();totals.textContent='Press Compare rows after editing.';mode.textContent='Awaiting comparison';element('print').disabled=true;element('err').textContent=''}
 buttons.forEach((id,i)=>element(id).onclick=()=>demo(i));element('print').onclick=()=>window.print();element('custom').onclick=()=>{panel.open=true;left.focus()};element('run').onclick=()=>{show(-1);if(!panel.open){totals.focus();totals.scrollIntoView({block:'center'})}};
-element('clear').onclick=()=>{left.value='';right.value='';reset();left.focus()};left.oninput=right.oninput=reset;demo(0);
+element('clear').onclick=()=>{left.value='';right.value='';reset();left.focus()};left.oninput=right.oninput=reset;
+// Only load known fictional examples. Never import user data from a URL.
+const scenarios=new Map([['items',[80]],['entire',[92]],['gross',[100]],['repeat',[80,80]],['missing',[]]]);
+const scenario=new URLSearchParams(location.search).get('example');
+if (scenarios.has(scenario)) {
+  left.value='D-01,100.00,USD,yes\nD-02,80.00,USD,yes';
+  right.value=['D-01,100.00,USD',...scenarios.get(scenario).map(n=>'D-02,'+n.toFixed(2)+',USD')].join('\n');
+  show(-1);
+  mode.textContent='Discount example · fictional data';
+  document.querySelectorAll('a[href*="index.html?via=check"]').forEach(a=>a.href=a.href.replace('?via=check','?via=discount'));
+} else demo(0);

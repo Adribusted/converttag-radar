@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare a discounted Shopify order with GA4 purchase value. Test differences from tax, shipping, missing events and duplicates in a free two-order example.">
+<meta name="theme-color" content="#f9f8f3">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23084c41'/%3E%3Cpath d='M7 16l6 6L25 10' stroke='%23cff682' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<title>Shopify vs. GA4 revenue after discounts | ConvertTag</title>
+<link rel="stylesheet" href="main.css">
+<link rel="stylesheet" href="work.css"><script src="discount.js" defer></script>
+<link rel="canonical" href="https://converttag-radar.vercel.app/shopify-vs-ga4-revenue.html">
+<meta property="og:url" content="https://converttag-radar.vercel.app/shopify-vs-ga4-revenue.html">
+<meta property="og:title" content="Shopify vs. GA4 revenue after discounts | ConvertTag">
+<meta property="og:description" content="Compare a discounted Shopify order with GA4 purchase value. Test differences from tax, shipping, missing events and duplicates in a free two-order example.">
+<meta property="og:type" content="website">
+</head>
+<body>
+<svg width="0" height="0" class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="mark" viewBox="0 0 40 40"><path fill="currentColor" d="M3 9a6 6 0 016-6h14l14 14a5 5 0 010 7L24 37a5 5 0 01-7 0L3 23Z"/><circle cx="10" cy="10" r="2.5" fill="#f9f8f3"/><path fill="none" stroke="#d5f699" stroke-width="3.6" d="M13 21l6 6 10-11"/></symbol>
+ <symbol id="arrow" viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+ <symbol id="doc" viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM12 2v5h4M7 10h6m-6 4h4" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="shell">
+ <a class="brand" href="./index.html"><svg aria-hidden="true"><use href="#mark"/></svg>ConvertTag</a>
+ <nav aria-label="Main"><a href="sample.html">Sample report</a><a href="check.html">Free checker</a><a href="./index.html?via=discount#scope">Pricing</a></nav>
+ <a class="outline" href="./index.html?via=discount#ask">Free fit check <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+</header>
+<main id="main" class="work evidence">
+  <div class="work-head">
+    <div class="eyebrow"><i></i> Shopify vs. GA4 revenue</div>
+    <h1>Why a $92 order can show <em>$80 in GA4.</em></h1>
+    <p>Shopify shows the amount the customer paid. GA4’s purchase value measures the items after discounts. Here, shipping and tax explain the entire gap. Change the event below to see when to investigate.</p>
+  </div>
+  <div class="trace">
+    <section class="report receipt">
+      <div class="report-id"><b>Shopify checkout</b><span>D-02 · USD</span></div>
+      <dl>
+        <div><dt>Two shirts at $50 each</dt><dd>$100.00</dd></div>
+        <div><dt>Volume discount</dt><dd>−$20.00</dd></div>
+        <div class="subtotal"><dt>Discounted items</dt><dd>$80.00</dd></div>
+        <div><dt>Shipping</dt><dd>$6.00</dd></div>
+        <div><dt>Tax</dt><dd>$6.00</dd></div>
+        <div class="pay"><dt>Order total</dt><dd>$92.00</dd></div>
+      </dl>
+      <p class="note">Fictional order · Tax added at checkout</p>
+    </section>
+    <section class="report replay">
+      <div class="report-id"><b>GA4 purchase event</b><span>Try it</span></div>
+      <label for="outcome">What did the tag send?</label>
+      <select id="outcome">
+        <option value="items">Discounted items · $80</option>
+        <option value="entire">Full order total · $92</option>
+        <option value="gross">Before discount · $100</option>
+        <option value="repeat">Two events · $80 each</option>
+        <option value="missing">No purchase event</option>
+      </select>
+      <div id="verdict" aria-live="polite">
+        <p id="delta">Matches expected value</p>
+        <p id="why">Two items at $40 each give $80. Send $6 in shipping and $6 in tax in their separate fields. The $12 difference is expected.</p>
+      </div>
+      <a href="check.html?example=items" id="replay">Compare both test orders →</a>
+    </section>
+  </div>
+  <noscript>Enable JavaScript to change the example. The amounts shown above use the discounted item value.</noscript>
+  <section class="instructions">
+    <h2>How to check your own numbers</h2>
+    <ol>
+     <li><b>Choose one order you control.</b> Work with a test checkout you’re authorized to use. Match the transaction ID, currency and reporting window. Compare a single purchase before you compare daily revenue.</li>
+     <li><b>Calculate the expected value.</b> For a GA4 purchase, multiply each discounted unit price by its quantity, then add the lines. Keep shipping and tax separate. If the price already reflects a discount, don’t subtract it again. Shopify’s total sales report can also include shipping, tax, fees, duties and reversals.</li>
+     <li><b>Test the promotion.</b> Compare one full-price order and one discounted order with different IDs. In the worksheet, D-01 is the $100 control and D-02 is the $80 discounted purchase. Record the first event and check what happens if you reload the confirmation page.</li>
+     <li><b>Check what Ads counts.</b> If values match but reported conversions still look high, check which purchase actions the campaign uses. Look for a direct Google Ads tag and an imported GA4 purchase measuring the same order. Check any custom goals before changing an action.</li>
+    </ol>
+    <p class="note">This example uses USD with tax added separately and no refunds, returns or currency conversions. For tax-inclusive pricing, reconcile the tax breakdown on your actual invoice first. A test order without an ad click cannot establish ad attribution.</p>
+  </section>
+  <section class="advice">
+    <h3>Still seeing a gap on Shopify?</h3>
+    <p>Ask for one test to try by email. If you want us to trace two orders and check a campaign’s purchase goals, the written review costs $99. You approve the scope before we collect payment.</p>
+    <div class="endlinks"><a class="primary" href="index.html?via=discount#ask">Get a free fit check</a><a class="plain" href="index.html?via=discount#scope">See the $99 review →</a></div>
+  </section>
+  <p class="notes">Reference guides &nbsp; <a href="https://developers.google.com/analytics/devguides/collection/ga4/reference/events#purchase">GA4 purchase fields</a> · <a href="https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/default-reports/sales-report">Shopify sales reports</a> · <a href="https://support.google.com/analytics/answer/12313109?hl=en">Transaction IDs</a> · <a href="https://support.google.com/google-ads/answer/11461796?hl=en">Google Ads goals</a></p>
+</main>
+<footer class="shell"><a class="brand" href="./index.html"><svg aria-hidden="true"><use href="#mark"/></svg>ConvertTag</a><p>Independent service, unaffiliated with Shopify or Google.</p><a href="#main">Back to top ↑</a></footer>
+</body></html>

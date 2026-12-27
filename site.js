@@ -8,7 +8,9 @@ const demos = {
 const tabs = document.querySelectorAll('[data-demo]');
 const address = 'amanda@converttag.com';
 const entry = new URLSearchParams(location.search).get('via');
-const originLabel = entry==='ads' ? 'tracking template' : entry==='roas' ? 'ROAS calculator' : '';
+const channels = new Map([['ads','tracking template'],['roas','ROAS calculator'],
+  ['check','purchase checker'],['sample','sample report'],['discount','discount example']]);
+const originLabel = channels.get(entry) || '';
 const subject = 'Shopify purchase check'+(originLabel?' / '+originLabel:'');
 const helpText = get('form-message').textContent;
 const domain = get('domain'), issue = get('issue');
@@ -17,7 +19,10 @@ if(originLabel) {
   const link = new URL(get('reserve').href);
   link.searchParams.set('client_reference_id','tool_'+entry);
   get('reserve').href=link.href;
-  issue.value=entry==='ads'?'missing':'duplicate';
+  const fit = new URL(get('fit').href);
+  fit.searchParams.set('client_reference_id','fit_'+entry);
+  get('fit').href=fit.href;
+  issue.value=entry==='ads'?'missing':entry==='discount'?'value':entry==='check'?'review':'duplicate';
 }
 function message(text, error=false) {
   get('form-message').textContent = text;

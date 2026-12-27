@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Create a Google Ads final URL suffix or tracking template with ValueTrack and UTM parameters. Preview sample clicks, catch duplicate tags and copy the result locally.">
+<meta name="theme-color" content="#f9f8f3">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23084c41'/%3E%3Cpath d='M7 16l6 6L25 10' stroke='%23cff682' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<title>Google Ads tracking template builder | Free tool · ConvertTag</title>
+<link rel="stylesheet" href="main.css">
+<link rel="stylesheet" href="tools.css">
+<script src="tools.js" defer></script>
+<link rel="canonical" href="https://converttag-radar.vercel.app/google-ads-tracking-template.html">
+<meta property="og:url" content="https://converttag-radar.vercel.app/google-ads-tracking-template.html">
+<meta property="og:title" content="Google Ads tracking template builder | Free tool · ConvertTag">
+<meta property="og:description" content="Create a Google Ads final URL suffix or tracking template with ValueTrack and UTM parameters. Preview sample clicks, catch duplicate tags and copy the result locally.">
+<meta property="og:type" content="website">
+</head>
+<body>
+<svg width="0" height="0" class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="mark" viewBox="0 0 40 40"><path fill="currentColor" d="M3 9a6 6 0 016-6h14l14 14a5 5 0 010 7L24 37a5 5 0 01-7 0L3 23Z"/><circle cx="10" cy="10" r="2.5" fill="#f9f8f3"/><path fill="none" stroke="#d5f699" stroke-width="3.6" d="M13 21l6 6 10-11"/></symbol>
+ <symbol id="arrow" viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+ <symbol id="doc" viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM12 2v5h4M7 10h6m-6 4h4" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="shell">
+ <a class="brand" href="./index.html"><svg aria-hidden="true"><use href="#mark"/></svg>ConvertTag</a>
+ <nav aria-label="Main"><a href="break-even-roas-calculator.html">ROAS calculator</a><a href="check.html">Free checker</a><a href="index.html#scope">Pricing</a></nav>
+ <a class="outline" href="index.html?via=ads#ask">Ask about my store <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+</header>
+<main class="shell lab" id="main" data-tool="ads">
+<div class="mast"><div class="eyebrow"><i></i>Free tool &nbsp; / &nbsp; Campaign links</div>
+<h1>Google Ads <em>tracking template</em> builder</h1><p>Build a final URL suffix or a tracking template. Preview a sample click and check for conflicting tags before you change a campaign.</p></div>
+<noscript>Enable JavaScript to use the calculator. Your entries stay in your browser.</noscript>
+<div class="bench">
+<div class="box fields"><div class="cap"><h2>Campaign settings</h2><button id="reset">Reset example</button></div>
+<label for="landing">Final URL</label><input id="landing" type="url" spellcheck="false" autocomplete="off" value="https://shop.example/products/linen" maxlength="1500">
+<label for="campaign">Campaign name <span>Optional</span></label><input id="campaign" autocomplete="off" value="linen-spring" maxlength="100" placeholder="Use the campaign ID">
+<label for="kind">Campaign type</label><select id="kind"><option value="search">Search with keywords</option><option value="shopping">Shopping</option><option value="pmax">Performance Max</option></select>
+<label for="placement">Which Google Ads field will you use?</label>
+<select id="placement"><option value="suffix">Final URL suffix</option><option value="template">Tracking template</option></select>
+<label class="tick"><input type="checkbox" id="device" checked>Include device in a separate parameter</label>
+<p class="note">Use a public landing page without personal data or access tokens. The tool never visits it.</p></div>
+<div class="box result"><div class="cap"><span class="kicker">Copy into Google Ads</span><span class="state" id="state">Example</span></div>
+<h2 id="resultTitle">Final URL suffix</h2>
+<textarea id="generated" aria-label="Generated tracking parameters" readonly rows="4" spellcheck="false"></textarea>
+<div class="rowgroup"><button id="clip" class="copy">Copy suffix</button><small id="confirm" role="status"></small></div>
+<div id="err" role="alert"></div>
+<div id="example"><h3>Example landing URL</h3><p class="code" id="resolved"></p><p class="muted" id="explain"></p></div>
+</div></div>
+<section class="learn"><h2>Where to paste the result</h2>
+<div><h3>1. Pick one field</h3><p>For additional tags on a direct link, use the final URL suffix without a leading question mark. The template option starts with <code>{lpurl}</code>. Putting the same tags into both fields can duplicate them.</p></div>
+<div><h3>2. Keep existing tracking intact</h3><p>Review inherited settings first. Leave a third-party redirect or tracking template intact until its owner approves a change. Keep auto-tagging on for linked Google Ads and Analytics. The tool never generates a click ID.</p></div>
+<div><h3>3. Test before you save</h3><p>Use Google Ads’ Test function. Check the destination, existing query parameters and any redirects. This preview uses invented values. It cannot check whether the ad led to a recorded purchase.</p></div></section>
+<p class="refs">Google Ads help &nbsp; <a href="https://support.google.com/google-ads/answer/6305348?hl=en">ValueTrack parameters</a> · <a href="https://support.google.com/google-ads/answer/9054021?hl=en">Final URL suffix</a> · <a href="https://support.google.com/analytics/answer/10723328?hl=en">Auto-tagging</a></p>
+<section class="handoff"><div><h2>Clicks look right but orders look wrong?</h2>
+<p>For $99 we trace two test orders through one Shopify checkout, check what GA4 receives and review which purchase actions one Google Ads campaign uses for bidding. You get the evidence and a next step in writing.</p></div>
+<div><a class="primary" href="index.html?via=ads#scope">See the $99 purchase check →</a><a class="plain" href="sample.html">Read a sample report</a></div></section>
+<div class="toolnav"><a href="check.html">Check GA4 purchase events</a><a href="break-even-roas-calculator.html">Break-even ROAS calculator for Shopify</a></div></main><footer class="shell"><a class="brand" href="./index.html"><svg aria-hidden="true"><use href="#mark"/></svg>ConvertTag</a><p>Independent service, unaffiliated with Shopify or Google.</p><a href="#main">Back to top ↑</a></footer>
+</body></html>

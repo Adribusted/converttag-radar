@@ -7,10 +7,18 @@ const demos = {
 };
 const tabs = document.querySelectorAll('[data-demo]');
 const address = 'amanda@converttag.com';
-const subject = 'Shopify purchase check';
+const entry = new URLSearchParams(location.search).get('via');
+const originLabel = entry==='ads' ? 'tracking template' : entry==='roas' ? 'ROAS calculator' : '';
+const subject = 'Shopify purchase check'+(originLabel?' / '+originLabel:'');
 const helpText = get('form-message').textContent;
 const domain = get('domain'), issue = get('issue');
 const fallback = get('fallback');
+if(originLabel) {
+  const link = new URL(get('reserve').href);
+  link.searchParams.set('client_reference_id','tool_'+entry);
+  get('reserve').href=link.href;
+  issue.value=entry==='ads'?'missing':'duplicate';
+}
 function message(text, error=false) {
   get('form-message').textContent = text;
   get('form-message').classList.toggle('error',error);

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Use order values, product costs, fees, shipping and ad spend to calculate break-even ROAS. See how duplicate purchases can distort the result.">
+<meta name="theme-color" content="#f9f8f3">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23084c41'/%3E%3Cpath d='M7 16l6 6L25 10' stroke='%23cff682' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<title>Break-even ROAS calculator for Shopify | Free tool · ConvertTag</title>
+<link rel="stylesheet" href="main.css">
+<link rel="stylesheet" href="tools.css">
+<script src="tools.js" defer></script>
+<link rel="canonical" href="https://converttag-radar.vercel.app/break-even-roas-calculator.html">
+<meta property="og:url" content="https://converttag-radar.vercel.app/break-even-roas-calculator.html">
+<meta property="og:title" content="Break-even ROAS calculator for Shopify | Free tool · ConvertTag">
+<meta property="og:description" content="Use order values, product costs, fees, shipping and ad spend to calculate break-even ROAS. See how duplicate purchases can distort the result.">
+<meta property="og:type" content="website">
+</head>
+<body>
+<svg width="0" height="0" class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="mark" viewBox="0 0 40 40"><path fill="currentColor" d="M3 9a6 6 0 016-6h14l14 14a5 5 0 010 7L24 37a5 5 0 01-7 0L3 23Z"/><circle cx="10" cy="10" r="2.5" fill="#f9f8f3"/><path fill="none" stroke="#d5f699" stroke-width="3.6" d="M13 21l6 6 10-11"/></symbol>
+ <symbol id="arrow" viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+ <symbol id="doc" viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4zM12 2v5h4M7 10h6m-6 4h4" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="shell">
+ <a class="brand" href="./index.html"><svg aria-hidden="true"><use href="#mark"/></svg>ConvertTag</a>
+ <nav aria-label="Main"><a href="google-ads-tracking-template.html">Tracking template</a><a href="check.html">Free checker</a><a href="index.html#scope">Pricing</a></nav>
+ <a class="outline" href="index.html?via=roas#ask">Ask about my store <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+</header>
+<main class="shell lab" id="main" data-tool="roas">
+<div class="mast"><div class="eyebrow"><i></i>Free tool &nbsp; / &nbsp; Shopify margin</div>
+<h1>Break-even <em>ROAS calculator</em></h1><p>Estimate your Shopify margin after variable costs, then see how repeated purchases could change the return you see in Google Ads.</p></div>
+<noscript>Enable JavaScript to use the calculator. Your entries stay in your browser.</noscript>
+<div class="bench">
+<div class="box fields"><div class="cap"><h2>Order economics</h2><button id="reset">Reset example</button></div>
+<div class="grid"><label for="sale">Order value<input type="text" inputmode="decimal" maxlength="12" autocomplete="off" id="sale" value="80"></label><label for="goods">Cost of goods<input type="text" inputmode="decimal" maxlength="12" autocomplete="off" id="goods" value="35"></label><label for="ship">Fulfilment cost<input type="text" inputmode="decimal" maxlength="12" autocomplete="off" id="ship" value="6"></label><label for="fee">Other variable fees<input type="text" inputmode="decimal" maxlength="12" autocomplete="off" id="fee" value="3"></label><label for="orders">Real orders<input type="text" inputmode="decimal" maxlength="12" autocomplete="off" id="orders" value="10"></label><label for="spend">Ad spend<input type="text" inputmode="decimal" maxlength="12" autocomplete="off" id="spend" value="300"></label><label for="dupes">Extra events<input type="text" inputmode="decimal" maxlength="12" autocomplete="off" id="dupes" value="2"></label><label for="currency">Currency<select id="currency"><option>USD</option><option>GBP</option><option>EUR</option><option>CAD</option><option>AUD</option><option>INR</option></select></label></div>
+<p class="note">Use one currency. Enter the average value after discounts and returns, excluding tax. Include any shipping revenue you count. Enter all costs per order except total ad spend.</p>
+<p class="note">Extra events simulate repeat purchase credits at the same value. Set this to zero for a clean baseline.</p></div>
+<div class="box result" aria-live="polite"><div class="cap"><span class="kicker">Break-even ROAS</span><span class="state" id="state">Example</span></div>
+<div id="err" role="alert"></div>
+<div id="results"><strong id="target"></strong><p id="capacity"></p>
+<div class="metric"><span>Contribution margin before ads</span><b id="margin"></b></div>
+<div class="metric"><span>ROAS from real orders</span><b id="real"></b></div>
+<div class="metric"><span>ROAS with extra credits</span><b id="inflated"></b></div>
+<div class="metric"><span>Contribution after ad spend</span><b id="after"></b></div>
+<div class="contrast"><b id="gap"></b><p id="advice"></p></div>
+</div></div></div>
+<section class="learn"><h2>How the calculation works</h2>
+<div><h3>Profit margin before ads</h3><p>Subtract product cost, fulfilment and other variable fees from average order value. Divide the remainder by order value to get the contribution margin. Fixed overhead and income tax are outside this estimate.</p></div>
+<div><h3>Break-even return</h3><p>Divide average order value by contribution per order before ads. An $80 order with $44 of variable costs leaves $36 to spend on acquisition and needs about 2.22× return to cover those costs.</p></div>
+<div><h3>Counting a sale twice</h3><p>Ten $80 orders on $300 of ad spend give 2.67× ROAS. Counting two extra purchases would show 3.20×. A repeat event alone cannot prove Ads credited a sale twice. Compare the order IDs and campaign goals.</p></div></section>
+<p class="refs">Further reading &nbsp; <a href="https://www.shopify.com/blog/roas">Shopify on ROAS</a> · <a href="https://support.google.com/analytics/answer/12313109?hl=en">GA4 transaction IDs</a> · <a href="https://support.google.com/google-ads/answer/11461796?hl=en">Google Ads conversion actions</a></p>
+<section class="handoff"><div><h2>Does reported revenue match your store?</h2>
+<p>For $99 we trace two test orders through one Shopify checkout, check what GA4 receives and review which purchase actions one Google Ads campaign uses for bidding. You get the evidence and a next step in writing.</p></div>
+<div><a class="primary" href="index.html?via=roas#scope">See the $99 purchase check →</a><a class="plain" href="sample.html">Read a sample report</a></div></section>
+<div class="toolnav"><a href="check.html">Check GA4 purchase events</a><a href="google-ads-tracking-template.html">Google Ads tracking template builder</a></div></main><footer class="shell"><a class="brand" href="./index.html"><svg aria-hidden="true"><use href="#mark"/></svg>ConvertTag</a><p>Independent service, unaffiliated with Shopify or Google.</p><a href="#main">Back to top ↑</a></footer>
+</body></html>

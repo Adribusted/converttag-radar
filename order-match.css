@@ -1,0 +1,67 @@
+[hidden]{display:none!important}
+.hero{grid-template-columns:1.09fr 1fr;gap:5%;padding-top:55px}
+h1{font-size:clamp(53px,5.55vw,76px);line-height:1.035;letter-spacing:-.057em}
+h1 em{display:block;letter-spacing:-.055em}
+.intro>p:not(.micro){max-width:525px}
+.hero .micro{max-width:485px}
+.experiment{padding:25px 15px 20px;gap:19px}
+.sheet{background:#fffefa;width:min(100%,405px);padding:21px 25px 18px;box-shadow:0 10px 22px #153e2b1a,0 1px 4px #153e2b1a;border-radius:14px}
+.title-row,.totals,.bottom-buy{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.title-row b{font-size:23px;letter-spacing:-.04em}
+.title-row span{font:600 12px/1.5 var(--mono);background:#ffecd2;color:#803a09;padding:4px 9px;border-radius:6px}
+.clean .title-row span{background:#dcf3d1;color:var(--ink)}
+.totals{background:#edf4e8;gap:0;border-radius:9px;padding:12px 0;margin:13px 0 16px}
+.totals div{flex:1;display:grid;padding:0 16px;color:#476457;font-size:13px}
+.totals div+div{border-left:1px solid #cadcc5}
+.totals strong{font-size:28px;line-height:1.15;color:var(--ink);font-weight:600;letter-spacing:-.04em}
+.sheet table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums}
+.sheet th,.sheet td{padding:7px 0;border-bottom:1px solid var(--line);text-align:right}
+.sheet th:first-child{text-align:left}
+.sheet thead th{color:#51695f;font-size:13px;font-weight:500}
+.sheet tbody th{font:13px var(--mono)}
+.sheet tbody td:last-child{color:#934100;font-weight:600}
+.sheet.clean tbody td:last-child,.sheet tfoot td{font-weight:700;color:var(--green)}
+.sheet tfoot td,.sheet tfoot th{border-bottom:0;padding-top:10px}
+.sheet caption{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.sheet #finding{font-size:14px;line-height:1.45;min-height:4.35em;margin:12px 0 0;border-top:1px dashed var(--line);padding-top:12px;letter-spacing:0}
+.footnote{font-size:10px;letter-spacing:.9px;text-align:center}
+.steps article{min-width:0}
+.steps pre{border:1px solid #c5dac2;background:#f8fbf5;color:#20523d;font:13px/1.7 var(--mono);border-radius:9px;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;margin:17px 0 4px}
+.process .limits{font-size:15px;max-width:960px;margin:27px 0 0;color:#dcead9}
+.process .plain{margin-top:12px}
+.faq a{overflow-wrap:anywhere}
+.bottom-buy{background:var(--ink);color:white;border-radius:19px;padding:38px 5%;margin-bottom:65px}
+.bottom-buy h2{font-size:34px;margin-bottom:8px}.bottom-buy p{margin:0;color:#dcead9}
+.bottom-buy .primary{background:var(--leaf);color:var(--ink);flex-shrink:0}.bottom-buy .primary:hover{background:#defdab}
+#delivery,.notice{max-width:700px;padding:80px 0;overflow-wrap:anywhere}
+#delivery h1{font-size:clamp(44px,5vw,66px);outline:none}
+#delivery p{font-size:19px;line-height:1.6}
+#delivery .primary{width:fit-content;margin:26px 0}
+#delivery .help,.notice{border:1px solid var(--line);padding:22px;background:white;border-radius:12px;margin-top:28px;font-size:15px}
+#delivery .help b{display:block;margin-bottom:5px}
+.delivered nav,.delivered #preview,.delivered .skip,.delivered .brand{display:none}
+.delivered header{display:none}
+@media(max-width:1060px){
+ .hero{gap:3%}.hero h1{font-size:clamp(48px,5.15vw,58px)}
+ .sheet{padding:19px}.buttons{gap:10px 15px}.buttons .primary{padding:13px 16px}
+}
+@media(max-width:900px){
+ .hero{grid-template-columns:minmax(0,1fr);padding:43px 0;gap:32px}.intro{max-width:690px}
+ .hero h1{font-size:clamp(42px,8vw,62px)}.intro>p:not(.micro){max-width:610px}
+ .experiment{width:min(100%,610px);padding:25px 18px}.bottom-buy{padding:30px;align-items:flex-start;flex-direction:column;gap:24px}
+}
+@media(max-width:540px){
+ .hero{padding:33px 0;gap:28px}.hero h1{font-size:clamp(35px,9.45vw,48px);margin:17px 0 21px}
+ .intro>p:not(.micro){font-size:17px;margin-bottom:23px}.intro .micro{margin-top:11px;font-size:13px}
+ .experiment{padding:19px 10px;gap:14px}.sheet{padding:16px}.sheet table{font-size:13px}.sheet #finding{min-height:0}
+ .experiment .toggle button{font-size:13px;padding:8px 10px}
+ .title-row b{font-size:20px}.title-row span{font-size:11px}.totals strong{font-size:26px}
+ .steps pre{font-size:12px;padding:12px}.steps h3{font-size:22px}
+ .bottom-buy{padding:25px 20px;margin-bottom:38px}.bottom-buy h2{font-size:28px}.bottom-buy .primary{padding:14px 12px}
+ #delivery{padding:45px 0}.footnote{font-size:10px;letter-spacing:.35px}.sheet tbody th,.sheet thead th{font-size:12px}
+}
+@media(max-width:350px){
+ .sheet{padding:12px}.experiment .toggle button{font-size:11px}.sheet #finding{font-size:13px}.steps pre{font-size:11px}
+}
+@media (scripting:none){.buy,.toggle{display:none}}
+

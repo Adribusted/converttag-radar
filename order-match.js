@@ -43,7 +43,7 @@
     if(location.hash.startsWith('#download'))openFile(location.hash.slice('#download='.length));
     else{
       const route=new URLSearchParams(location.search).get('via');
-      const origin=['home','check','sample','discount'].includes(route)?route:'direct';
+      const origin=['home','check','sample','discount','csv','ads','roas'].includes(route)?route:'direct';
       for(const [index,button] of [...document.querySelectorAll('a.buy')].entries()){
         const url=new URL(button.href);
         if(url.origin==='https://buy.stripe.com'){

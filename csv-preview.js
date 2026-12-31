@@ -117,6 +117,161 @@ const Match = (() => {
   }
   return Object.freeze({compare,issues,sample,maxBytes,fmt});
 })();
+// Keep raw columns in this call. Only aliases, normalized cents, currencies and row numbers leave it.
+const ExportPrep = (() => {
+  const maxBytes = 16 * 1024 * 1024;
+  const maxRows = 10000;
+  const sample = [
+    'Name,Id,Financial Status,Currency,Subtotal,Lineitem quantity,Lineitem name,Cancelled at,Refunded Amount\n'+
+    '#001,80001,paid,USD,86,1,Desk lamp,,0\n'+
+    '#001,,,,,2,"Cable, USB",,\n'+
+    '#002,80002,paid,USD,80,1,Notebook,,0\n'+
+    '#003,80003,paid,USD,100,1,Chair,,0\n'+
+    '#004,80004,paid,USD,120,1,Table,,0\n'+
+    '#005,80005,paid,USD,152,1,Monitor,,0\n'+
+    '#006,80006,paid,USD,52,1,Mat,,0\n'+
+    '#007,80007,refunded,USD,20,1,Tray,,20',
+    'event_name,transaction_id,value,currency\npurchase,#001,86,USD\npurchase,#002,80,USD\n'+
+    'purchase,#002,80,USD\npurchase,#004,140,USD\npurchase,#005,152,USD\npurchase,#006,52,USD\npurchase,#007,20,USD'
+  ];
+  const norm=s=>s.trim().toLowerCase().replace(/[ _.-]/g,'');
+  function stop(source,line,why) {
+    throw Error(source+' row '+line+' '+why);
+  }
+  // Parse quoted commas, escaped quotes and multiline notes without keeping the whole grid.
+  function scan(raw,source,header,row) {
+    if (typeof raw!=='string'||raw.length>maxBytes) throw Error(source+' needs a file under 16 MB.');
+    raw=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+    if (/[\u0000-\u0008\u000b-\u001f\u007f\ufffd]/.test(raw)) throw Error('Save '+source+' as UTF-8 text.');
+    let start=0,line=1,cols=0,rows=0;
+    while(start<raw.length) {
+      const eol=raw.indexOf('\n',start);
+      const prefix=raw.slice(start,eol<0?raw.length:eol).trim();
+      if(prefix && !(source==='GA4' && /^#(?:\s|$)/.test(prefix)))break;
+      start=eol<0?raw.length:eol+1;
+      line++;
+    }
+    if(start===raw.length)throw Error('Missing '+source+' header row.');
+    const endings=raw.indexOf('\n',start);
+    const top=raw.slice(start,endings<0?raw.length:endings);
+    const choices=[',',';','\t'].filter(s=>top.includes(s));
+    if(choices.length!==1)throw Error('Start '+source+' with headings separated by commas, tabs or semicolons.');
+    const sep=choices[0];
+    let cells=[],field='',quoted=false,closed=false,first=line;
+    for(let i=start;i<=raw.length;i++){
+      const c=raw[i]??'\n';
+      if(quoted) {
+        if(c==='"'){
+          if(raw[i+1]==='"'){field+='"';i++;}
+          else{quoted=false;closed=true;}
+        }else{field+=c;if(c==='\n')line++;}
+      }else if(c===sep||c==='\n'){
+        cells.push(field.trim());field='';closed=false;
+        if(cells.length>300)stop(source,first,'has more than 300 columns. Remove unused columns.');
+        if(c!=='\n')continue;
+        if(cells.length!==1||cells[0]){
+          if(!cols){cols=cells.length;header(cells.map(norm));}
+          else{
+            if(cells.length!==cols)stop(source,first,'has a different column count from its header. Check the delimiter and quotes.');
+            if(++rows>maxRows)throw Error('Use at most 10,000 data rows per file, including extra line items.');
+            row(cells,first);
+          }
+        }
+        first=++line;
+        cells=[];
+      }else if(c==='"'&&!closed&&!field.trim()){field='';quoted=true;}
+      else if(c==='"'||(closed&&c.trim()))stop(source,first,'has a misplaced quote.');
+      else field+=c;
+      if(field.length>65536)stop(source,first,'has a field over 65,536 characters. Remove unused columns.');
+    }
+    if(quoted)stop(source,first,'has an open quote.');
+    return rows;
+  }
+  function column(head,source,labels,optional=false) {
+    const matches=head.reduce((r,k,i)=>labels.some(s=>norm(s)===k)?[...r,i]:r,[]);
+    if(matches.length>1)throw Error('Keep just one '+labels[0]+' column in '+source+'.');
+    if(!matches.length&&!optional)throw Error('Missing '+labels[0]+' in '+source+'. Check the file guide below.');
+    return matches[0]??-1;
+  }
+  function idOf(raw,source,line,noHash) {
+    if(!/^#?[a-z0-9][a-z0-9._:-]{0,69}$/i.test(raw)||
+       /^#?(?:null|undefined|nan|none|not[._-]?set|unknown|total|grand[._-]?total|[0-9.]+e[+-]?\d+)$/i.test(raw))
+      stop(source,line,'needs a transaction ID. Keep IDs as text. Remove totals and empty or invalid IDs.');
+    return noHash?raw.replace(/^#/,''):raw;
+  }
+  function money(raw,source,line) {
+    if(!/^\d{1,9}([.,]\d{1,2})?$/.test(raw))
+      stop(source,line,'needs a non-negative amount with up to two decimal places. Remove symbols and thousands separators.');
+    const [whole,fraction='']=raw.split(/[.,]/);
+    return Number(whole)+'.'+fraction.padEnd(2,'0');
+  }
+  function currency(raw,source,line) {
+    if(!/^[a-z]{3}$/i.test(raw))stop(source,line,'needs a three-letter currency code.');
+    return raw.toUpperCase();
+  }
+  function pair(orders,events,by='name',noHash=false) {
+    if(!['id','name'].includes(by))throw Error('Choose the Shopify ID type.');
+    const stats={items:0,excluded:0,ignored:0,nonPurchases:0,orders:0,events:0};
+    const left=['order_id,subtotal,currency'],right=['transaction_id,value,currency'];
+    const map=new Map(),lines=new Map(),excluded=new Set();
+    const alias=id=>{
+      if(!map.has(id)){
+        const key='CT-'+String(map.size+1).padStart(5,'0');
+        map.set(id,key);
+        lines.set(key,{order:null,events:[]});
+      }
+      return map.get(id);
+    };
+    let key,name,internal,status,cancel,refund,quantity,total,code,previous;
+    scan(orders,'Shopify',head=>{
+      const col=(s,optional=false)=>column(head,'Shopify',[s],optional);
+      name=col('Name',by!=='name');internal=col('Id',by!=='id');
+      key=by==='name'?name:internal;
+      status=col('Financial Status');cancel=col('Cancelled at');refund=col('Refunded Amount');
+      quantity=col('Lineitem quantity',true);total=col('Subtotal');code=col('Currency');
+    },(r,n)=>{
+      if(!r[total]&&!r[status]&&!r[cancel]&&!r[refund]&&!r[code]){
+        if(!previous||quantity<0||!/^[1-9]\d*$/.test(r[quantity])||
+          (r[name]&&r[name]!==previous.name)||(r[internal]&&r[internal]!==previous.internal))
+          stop('Shopify',n,'is missing order details. Keep item rows beside their parent order.');
+        stats.items++;
+        return;
+      }
+      previous={name:r[name],internal:r[internal]};
+      const id=idOf(r[key],'Shopify',n,noHash);
+      if(map.has(id)||excluded.has(id))stop('Shopify',n,'repeats an order header. Check the ID choice and any leading #.');
+      if(!r[status]&&!r[cancel])stop('Shopify',n,'has no Financial Status. Check this order separately.');
+      if(r[cancel]||r[status].toLowerCase()!=='paid'||(r[refund]&&money(r[refund],'Shopify',n)!=='0.00')){
+        excluded.add(id);stats.excluded++;return;
+      }
+      const ref=alias(id);
+      lines.get(ref).order=n;
+      left.push([ref,money(r[total],'Shopify',n),currency(r[code],'Shopify',n)].join(','));
+      stats.orders++;
+    });
+    if(!stats.orders)throw Error('No paid orders remain. Check cancellations, financial status and refunds.');
+    let event;
+    scan(events,'GA4',head=>{
+      const col=(a,b)=>column(head,'GA4',a,b);
+      key=col(['transaction_id','ecommerce.transaction_id']);
+      total=col(['value','event value','purchase revenue','ecommerce.purchase_revenue']);
+      code=col(['currency','currency code','event currency']);
+      event=col(['event_name'],true);
+    },(r,n)=>{
+      if(event>=0&&!r[event])stop('GA4',n,'has no event name. Check the purchase filter.');
+      if(event>=0&&r[event]!=='purchase'){stats.nonPurchases++;return;}
+      const id=idOf(r[key],'GA4',n,noHash);
+      if(excluded.has(id)){stats.ignored++;return;}
+      const ref=alias(id);
+      lines.get(ref).events.push(n);
+      right.push([ref,money(r[total],'GA4',n),currency(r[code],'GA4',n)].join(','));
+      stats.events++;
+    });
+    return {files:[left.join('\r\n'),right.join('\r\n')],stats,lines};
+  }
+  return Object.freeze({pair,maxBytes,sample});
+})();
+
 const el=id=>document.getElementById(id);
 const fields=[el('orders'),el('events')];
 const exampleUrls=new Set();
@@ -127,6 +282,8 @@ if(['ads','roas','check','home','discount'].includes(route)){
   }
 }
 let generation=0;
+let savedPair=null;
+const exportMode=()=>el('shop').checked;
 const count=(n,word)=>n.toLocaleString('en-US')+' '+word+(n===1?'':'s');
 function append(parent,kind,label){
   const node=document.createElement(kind);
@@ -136,6 +293,9 @@ function append(parent,kind,label){
 }
 function reset(){
   generation++;
+  savedPair=null;
+  for(const id of ['ask-check','prepared','exclusions'])el(id).hidden=true;
+  el('exclusions').replaceChildren();
   el('run').disabled=!fields.every(field=>field.files.length);
   el('notice').textContent='';
   el('mode').textContent='Your comparison';
@@ -164,7 +324,7 @@ function explain(data,demo){
   if(c.missing||c.extra)return 'Check the dates, time zone, consent and ID formats. Trace one order through checkout before concluding that an event failed.';
   return 'Compare the item subtotals after discounts. Check whether tax or shipping was included on just one side.';
 }
-function render(data,demo=false){
+function render(data,demo=false,prepared=null){
   const {counts,rows,orderRows,eventRows,review}=data;
   el('mode').textContent=demo?'Fictional example':'Your comparison';
   el('size').textContent=count(orderRows,'order')+' · '+count(eventRows,'purchase row');
@@ -188,60 +348,108 @@ function render(data,demo=false){
       append(line,'span',row.tags.map(tag=>Match.issues[tag][0]).join(' · '));
       const delta=row.delta;
       append(line,'small',delta===null?'Mixed currencies':(delta>0?'+':delta<0?'−':'')+Match.fmt(Math.abs(delta))+' '+row.code);
+      if(prepared){
+        const orig=prepared.lines.get(row.id);
+        const ev=orig.events;
+        const locations=[];
+        if(orig.order)locations.push('Shopify line '+orig.order);
+        if(ev.length)locations.push('GA4 '+(ev.length===1?'line ':'lines ')+ev.slice(0,3).join(', ')+(ev.length>3?' and '+(ev.length-3)+' more':''));
+        append(el('examples'),'span',locations.join(' · ')).className='source-lines';
+      }
       if(++shown===3)break;
     }
   }
   if(shown)el('overlap').textContent+=' Differences show purchases minus orders.';
   el('interpret').textContent=explain(data,demo);
+  if(prepared){
+    const s=prepared.stats;
+    el('exclusions').textContent='Skipped '+count(s.items,'extra item row')+', '+count(s.excluded,'ineligible order')+', '+count(s.ignored,'related purchase row')+' and '+count(s.nonPurchases,'non-purchase event')+'.';
+    el('exclusions').hidden=false;
+    if(!demo){
+      savedPair=prepared.files;
+      el('prepared').hidden=false;
+    }
+  }
+  el('ask-check').hidden=demo||!review;
   el('findings').hidden=false;
 }
 function showResult(){
   if(window.matchMedia('(max-width:930px)').matches)el('result').focus();
 }
-async function read(file){
-  if(file.size>Match.maxBytes)throw Error('Keep each file under 3 MB. Remove unused columns or narrow the date range.');
+async function read(file,shop){
+  if(file.size>(shop?ExportPrep:Match).maxBytes)throw Error('Keep each file under '+(shop?16:3)+' MB. Remove unused columns or narrow the date range.');
   try{return new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());}
   catch{throw Error('Could not read a file. Save both as UTF-8 text and try again.');}
 }
 async function run(){
   reset();
   if(el('run').disabled)return;
-  const token=generation,ignoreHash=el('hash').checked;
+  const version=generation,ignoreHash=el('hash').checked;
+  const shop=exportMode(),join=el('join').value;
   el('run').disabled=true;
   el('headline').textContent='Reading your files…';
   try{
-    const [orders,events]=await Promise.all(fields.map(f=>read(f.files[0])));
-    if(token!==generation)return;
-    render(Match.compare(orders,events,ignoreHash));
+    const [orders,events]=await Promise.all(fields.map(f=>read(f.files[0],shop)));
+    if(version!==generation)return;
+    if(shop){
+      const pair=ExportPrep.pair(orders,events,join,ignoreHash);
+      render(Match.compare(...pair.files),false,pair);
+    }else render(Match.compare(orders,events,ignoreHash));
     showResult();
   }catch(error){
-    if(token!==generation)return;
+    if(version!==generation)return;
     reset();
     el('notice').textContent=error.message;
     el('headline').textContent='Check the files and try again.';
   }finally{
-    if(token===generation)el('run').disabled=false;
+    if(version===generation)el('run').disabled=false;
   }
 }
 function demo(move=true){
   clear();
-  render(Match.compare(Match.sample[0],Match.sample[1]),true);
+  if(exportMode()){
+    el('join').value='name';
+    const pair=ExportPrep.pair(...ExportPrep.sample);
+    render(Match.compare(...pair.files),true,pair);
+  }else render(Match.compare(Match.sample[0],Match.sample[1]),true);
   if(move)showResult();
+}
+function format(){
+  reset();
+  const shop=exportMode();
+  el('shop-intro').hidden=!shop;
+  el('simple-intro').hidden=shop;
+  el('order-fields').textContent=shop?'Orders CSV · English column names':'order_id,subtotal,currency';
+  el('event-fields').textContent=shop?'transaction_id, value, currency + optional event_name':'transaction_id,value,currency';
+  el('limits').textContent=shop?'10,000 data rows including items · 16 MB per file · UTF-8':'Up to 10,000 rows and 3 MB per file. UTF-8 text.';
+}
+function download(text,name){
+  const link=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([text+'\r\n'],{type:'text/csv;charset=utf-8'}));
+  exampleUrls.add(url);
+  link.href=url;link.download=name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>{URL.revokeObjectURL(url);exampleUrls.delete(url);},3000);
 }
 for(const [i,field] of fields.entries()){
   field.addEventListener('change',reset);
   el('get-'+field.id).addEventListener('click',()=>{
-    const link=document.createElement('a');
-    const url=URL.createObjectURL(new Blob([Match.sample[i]+'\r\n'],{type:'text/csv;charset=utf-8'}));
-    exampleUrls.add(url);
-    link.href=url;
-    link.download='fictional-'+field.id+'.csv';
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(()=>{URL.revokeObjectURL(url);exampleUrls.delete(url);},3000);
+    download((exportMode()?ExportPrep:Match).sample[i],'fictional-'+field.id+'.csv');
+  });
+  el('save-'+field.id).addEventListener('click',()=>{
+    if(savedPair)download(savedPair[i],'prepared-'+field.id+'.csv');
   });
 }
+for(const option of [el('shop'),el('simple')])option.addEventListener('change',format);
+el('join').addEventListener('change',reset);
+el('use-export').addEventListener('click',()=>{
+  if(!exportMode()){el('shop').checked=true;format();}
+});
+const exportsRequested=location.hash==='#shopify-export';
+if(exportsRequested)el('shop').checked=true;
+format();
 el('hash').addEventListener('change',reset);
 el('run').addEventListener('click',run);
 el('clear').addEventListener('click',()=>{clear();el('orders').focus();});

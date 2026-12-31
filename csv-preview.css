@@ -1,4 +1,23 @@
 .csv {font-size:16px}
+.csv [hidden]{display:none!important}
+.format{border:0;margin:0 0 14px;padding:4px;background:#eef2e9;border-radius:11px;display:grid;grid-template-columns:1fr 1fr;min-width:0}
+.format legend,.format input{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.format label{cursor:pointer;min-width:0}
+.format span{display:grid;align-items:center;height:100%;text-align:center;font-weight:600;font-size:15px;padding:10px 7px;line-height:1.25;border-radius:8px}
+.format input:checked+span{background:var(--green);color:white}
+.format input:focus-visible+span{outline:3px solid #137cda;outline-offset:2px}
+#shop-intro label{display:block;font-size:15px;font-weight:600}
+#shop-intro select{border:1px solid #afc4b4;background:white;border-radius:8px;width:100%;max-width:100%;font-size:15px;padding:9px;margin:4px 0 14px}
+.source-lines{display:block;color:#cbdbcd;font:13px/1.35 var(--mono);margin:-5px 0 12px;overflow-wrap:anywhere}
+#exclusions{border-top:1px solid #477065;margin-top:16px;padding-top:12px;color:#e6efe4;font-size:14px}
+.ask-link{display:inline-block;color:var(--leaf);font-size:15px;font-weight:600;margin-top:15px}
+.prepared{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:25px 34px;background:white;border:1px solid var(--line);border-radius:16px;margin-top:22px}
+.csv .prepared h2{font-size:26px;margin-bottom:8px}
+.prepared p{font-size:15px;max-width:640px;margin:0}
+.pair-actions{display:flex;gap:10px;flex-wrap:wrap}
+.pair-actions .outline{background:#f6faed;color:var(--ink);padding:11px 15px}
+.pair-actions .outline:hover{background:var(--leaf)}
+#export-guide{border:1px solid #bfd1be;background:#fffefa;border-radius:13px;padding:16px 21px}
 .intro-csv {padding:48px 0 32px}
 .intro-csv h1 {font-size:clamp(44px,5.15vw,72px);margin:0 0 17px}
 .intro-csv p {font-size:19px;max-width:815px;margin:0;text-wrap:pretty}
@@ -59,6 +78,7 @@
 .instructions pre {background:#edf1e7;font:14px/1.7 var(--mono);border-radius:9px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 #prepare details p {max-width:850px}
 @media(max-width:930px) {
+  .prepared{align-items:stretch;flex-direction:column;padding:22px}
   .workbench,.instructions {grid-template-columns:minmax(0,1fr)}
   header nav {display:none}
   .next {grid-template-columns:1fr}
@@ -77,6 +97,7 @@
   #prepare {padding-top:40px}
 }
 @media(max-width:370px) {
+  .format span{font-size:13px}
   header .outline {font-size:12px;padding:8px 6px}
   .file-section {grid-template-columns:minmax(0,1fr)}
   .template {justify-self:start}

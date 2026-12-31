@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f9f8f3">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="apple-touch-icon" href="converttag-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23084c41'/%3E%3Cpath d='M7 16l6 6L25 10' stroke='%23cff682' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <title>Order Match · Compare Shopify orders with GA4 purchases offline</title>
 <meta name="description" content="Find missing or repeated IDs, wrong amounts and currency differences in two CSV extracts. Download an offline comparison tool for your team. US$19 once.">
@@ -63,6 +64,17 @@
 <div class="footnote">Fictional store · Raw purchase rows</div>
 </section>
 </section>
+<section class="shell compare-editions" aria-labelledby="editions">
+<div>
+<div class="eyebrow"><i></i>Choose what you need</div>
+<h2 id="editions">Find a mismatch for free. Export the full list for $19.</h2>
+<p>The free checker shows the counts and up to three examples. Start with a <a href="shopify-ga4-csv-checker.html#shopify-export">Shopify order export</a> and GA4 purchase data. Save the two prepared files locally.</p>
+<p>For a client handoff, open those files in Order Match. Search all IDs, trace flagged rows, save an exceptions CSV and print a report with your team’s name.</p>
+<a href="order-match-screen.png" class="plain">See the full tool screenshot ↗</a>
+</div>
+<figure><a href="order-match-screen.png" aria-label="Open the full Order Match screenshot with fictional data"><img src="order-match-screen.png" width="1366" height="2123" loading="lazy" alt="Order Match shows three flagged orders, two equal currency totals and the differences by ID."></a>
+<figcaption>Inside Order Match · Fictional store</figcaption></figure>
+</section>
 <div class="wash"><section class="shell process" id="inputs">
 <div class="eyebrow">What you’ll need</div>
 <h2>Two extracts. Three columns each.</h2>
@@ -81,9 +93,9 @@ D-104,140.00,USD</pre></article>
 </section></div>
 <section class="shell faq" id="faq">
 <h2>Before you buy</h2><div>
-<details open><summary>Will this work with a raw Shopify export?</summary><p>Prepare the three columns shown above first. A standard export can include personal information and repeated order lines. Leave out all customer information, payment details and credentials. Use one order row per eligible ID. You don’t need to install an app or give us store access.</p></details>
+<details open><summary>Will this work with a raw Shopify export?</summary><p>The offline download needs three columns per file. Use the free <a href="shopify-ga4-csv-checker.html#shopify-export">Shopify export option</a> to prepare a standard English orders CSV and GA4 purchase rows in your browser. It keeps paid orders without cancellations or refunds, skips extra item rows and replaces IDs with matching aliases. Remove unrelated personal details where possible. Save both files locally to open in Order Match.</p></details>
 <details><summary>Can it prove a tag fired twice?</summary><p>It flags repeated IDs in the rows you provide. A grouped GA4 report can hide repeated requests or split a transaction into several rows. Review the source before changing a tag. This download does not connect to Shopify or Google, test live checkout, verify Ads attribution or measure lost revenue.</p></details>
-<details><summary>Is the free checker enough for me?</summary><p>For a small test, start with the <a href="check.html">free worksheet</a> for up to 250 rows per side. Order Match adds larger file imports, searches, source rows, exception exports and a report you can label for clients. If you need a person to trace checkout and check a campaign, see the separate <a href="index.html#scope">$99 review</a>.</p></details>
+<details><summary>Is the free checker enough for me?</summary><p>If you only need counts and up to three examples, use the <a href="shopify-ga4-csv-checker.html">free file checker</a>. For a small test, the <a href="check.html">free worksheet</a> accepts up to 250 rows per side. Order Match adds searches, source rows, exception exports and a report you can label for clients. For a live checkout and campaign check, see the separate <a href="index.html#scope">$99 review</a>.</p></details>
 <details><summary>What do I get for $19?</summary><p>One standalone HTML file with two example CSV templates and built-in instructions. Use this version repeatedly inside one business, including on multiple client projects. You may share your resulting reports with clients. Please keep the software and download link private. No subscription, consulting or future updates are required to run it.</p></details>
 <details><summary>How do I download it?</summary><p>Stripe handles a one-time US$19 card payment. Keep checkout open for the download page and save your file there. Open the file in desktop Chrome or Edge with JavaScript enabled. It runs locally, without analytics, network access or saved inputs. If your organization blocks local HTML files, check with your administrator before buying.</p></details>
 <details><summary>What if I close the download page?</summary><p>Keep a private copy of the file. If you already paid, please don’t pay twice. Contact <a href="mailto:amanda@converttag.com?subject=Order%20Match%20download">amanda@converttag.com</a> from your checkout email for help. Send no payment details or customer records. We use your checkout details to verify and support the purchase.</p></details>

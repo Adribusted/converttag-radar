@@ -7,12 +7,12 @@
 <meta name="theme-color" content="#f9f8f3">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'self'; script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Free Shopify vs GA4 CSV checker by transaction ID · ConvertTag</title>
-<meta name="description" content="Compare two prepared CSVs locally by order ID. See missing purchases, repeated rows and value or currency differences. No account, uploads or store access.">
+<meta name="description" content="Compare a Shopify order export with GA4 purchases by transaction ID. Check missing orders, duplicate IDs and amounts. Prepare two CSVs locally without uploading.">
 <link rel="canonical" href="https://converttag-radar.vercel.app/shopify-ga4-csv-checker.html">
 <meta property="og:url" content="https://converttag-radar.vercel.app/shopify-ga4-csv-checker.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Do your Shopify orders match GA4?">
-<meta property="og:description" content="Compare two anonymized CSVs in your browser. Count discrepancies and inspect three examples for free.">
+<meta property="og:description" content="Compare purchase rows in your browser. Count discrepancies, inspect up to three examples and download two CSVs with matching aliases for free.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23084c41'/%3E%3Cpath d='M7 16l6 6L25 10' stroke='%23cff682' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="main.css">
 <link rel="stylesheet" href="csv-preview.css">
@@ -26,26 +26,36 @@
 <a class="outline" data-product href="order-match.html?via=csv">Order Match · $19</a>
 </header>
 <main id="main" class="shell csv">
-<section class="intro-csv">
+<section class="intro-csv" id="shopify-export">
 <div class="eyebrow"><i></i>Free CSV check · Runs locally</div>
 <h1>Do your Shopify orders <em>match GA4?</em></h1>
-<p>Compare two files by transaction ID. See how many IDs need attention and inspect up to three examples. No signup or upload.</p>
+<p>Match orders to purchase rows by transaction ID. Count discrepancies and inspect up to three examples. Your files stay on this device.</p>
 </section>
 <noscript>Enable JavaScript for local comparisons. You can still read the file guide below.</noscript>
 <div class="workbench">
 <section class="files" aria-labelledby="choose">
 <h2 id="choose">Choose your files</h2>
-<p>Prepare three columns per file. Replace order IDs with matching aliases and remove customer details. <a href="#prepare">File guide ↓</a></p>
+<fieldset class="format">
+<legend>Which files do you have?</legend>
+<label><input type="radio" name="format" id="simple" checked><span>Three columns</span></label>
+<label><input type="radio" name="format" id="shop"><span>Shopify export</span></label>
+</fieldset>
+<p id="simple-intro">Use matching aliases for order IDs and remove customer details. <a href="#prepare">File guide ↓</a></p>
+<div id="shop-intro" hidden>
+<p>Use a Shopify orders CSV and GA4 purchase data. We keep paid orders without cancellations or refunds and give each ID a matching alias. <a href="#export-guide">See fields and limits ↓</a></p>
+<label for="join">Which ID does your tag send?</label>
+<select id="join"><option value="name">Order number (Name), e.g. #1042</option><option value="id">Shopify order ID (Id), e.g. 89001234</option></select>
+</div>
 <div class="file-section">
 <label for="orders"><b>1</b> Shopify orders</label>
 <button class="template" id="get-orders">Sample CSV ↓</button>
-<code>order_id,subtotal,currency</code>
+<code id="order-fields">order_id,subtotal,currency</code>
 <input type="file" id="orders" accept=".csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values" aria-describedby="limits">
 </div>
 <div class="file-section">
 <label for="events"><b>2</b> GA4 purchases</label>
 <button class="template" id="get-events">Sample CSV ↓</button>
-<code>transaction_id,value,currency</code>
+<code id="event-fields">transaction_id,value,currency</code>
 <input type="file" id="events" accept=".csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values" aria-describedby="limits">
 </div>
 <p id="limits">Up to 10,000 rows and 3 MB per file. UTF-8 text.</p>
@@ -64,17 +74,32 @@
 <div id="examples"></div>
 </div>
 <p id="interpret"></p>
+<div id="exclusions" hidden></div>
+<a class="ask-link" id="ask-check" hidden href="index.html?via=check#ask">Ask Adrian for a free check →</a>
 </section>
 </div>
+<section id="prepared" class="prepared" hidden aria-labelledby="prepared-title">
+<div><h2 id="prepared-title">Save your two prepared files</h2>
+<p>Each file contains matching aliases, amounts and currencies. Keep this pair together. Aliases depend on row order and may change on the next run. Keep amounts and files private.</p></div>
+<div class="pair-actions"><button class="outline" id="save-orders">Orders CSV ↓</button><button class="outline" id="save-events">Purchases CSV ↓</button></div>
+</section>
 <section class="next" aria-labelledby="next-title">
 <div><div class="kicker">Order Match · Desktop download</div>
 <h2 id="next-title">Need a report for a client?</h2>
-<p>Search every ID, trace it to its source rows, export the exceptions and print a PDF with your business name. Open the same two files offline in desktop Chrome or Edge.</p></div>
+<p>Search every ID, trace it to rows in your prepared files, export the exceptions and print a PDF with your business name. Open the two three-column files offline in desktop Chrome or Edge.</p></div>
 <div class="price"><a class="primary" data-product href="order-match.html?via=csv">See Order Match · $19 →</a>
 <a class="plain" href="order-match-example.pdf">Sample report ↗</a><small>One payment in USD · One business</small></div>
 </section>
 <section id="prepare">
 <h2>Prepare your two CSVs</h2>
+<details id="export-guide">
+<summary>Start with a Shopify order export</summary>
+<p>Choose <a href="#choose" id="use-export">Shopify export</a>. Work on your own device with files you have permission to process. Remove unrelated personal and payment fields where possible. No file is uploaded. Clear the comparison after use.</p>
+<p><b>Shopify.</b> Export orders for one store and date range. Use English headers. Keep Name or Id, Subtotal, Currency, Financial Status, Cancelled at, Refunded Amount and Lineitem quantity. Keep the original item order. Use the ID that matches your purchase tag. An extra item with blank order details counts as part of the previous order. A second order subtotal with the same ID stops the comparison.</p>
+<p><b>GA4.</b> Use transaction_id, value and currency for the same period and time zone. If you include event_name, only purchase rows count. A report with Transaction ID, Purchase revenue and Currency is also accepted. Remove totals. Check for converted currencies, returns and grouped events before interpreting differences. Use numeric amounts without symbols or thousands separators.</p>
+<p><b>What counts.</b> We compare Shopify Subtotal with the purchase value, without subtracting discounts a second time. We skip canceled orders, orders with a status other than paid, orders with refunds and their matching purchases. Filter out other sales channels, test orders and special cases yourself. Use the three-column option if you need different inclusion rules.</p>
+<p><b>Limits.</b> Both files must be UTF-8 CSV or TSV. Each can have up to 10,000 data rows including item lines, 300 columns and 16 MB. Use a decimal point or comma and up to two decimals. Keep IDs as text. Each output has three columns. You can use both in the free checker or in Order Match. Source line numbers below each example refer to your original files.</p>
+</details>
 <div class="instructions">
 <article><h3>One row per order</h3>
 <p>Start with the same eligible orders and date range on both sides. An order export can span multiple item rows. Keep one subtotal per order and check discounts, taxes, shipping and refunds before you compare values.</p>
@@ -92,7 +117,7 @@ D-102,80.00,USD</pre>
 <p>Check whether the tag sends a store order number or a different ID. Replace the same ID with the same alias in both files. Keep leading zeros and letter case. A missing row may reflect consent, a reporting delay or a different ID format.</p>
 <p>Use commas, semicolons or tabs. Include a header. Omit currency symbols and thousands separators. Use non-negative amounts with up to two decimal places.</p></article>
 </div>
-<details><summary>What stays private?</summary><p>Your browser reads the files in memory. This page has no analytics and makes no network requests when you compare files. No results carry over to checkout. Clear the comparison when you finish. The sample downloads use fictional data only.</p></details>
+<details><summary>What stays private?</summary><p>Your browser reads the files in memory. This page has no analytics and makes no network requests when you compare files. No results carry over to checkout or a request for help. Clear the comparison when you finish. Files you download remain on your device. The sample downloads use fictional data only.</p></details>
 <details><summary>Can this tell me if Ads counted a sale twice?</summary><p>A repeated row is a reason to inspect the underlying requests. A grouped report can split a transaction across rows. GA4 can also <a href="https://support.google.com/analytics/answer/12313109" rel="noreferrer">filter repeated transaction IDs</a>. A CSV alone cannot establish what Ads used for bidding. For a live tag and campaign review, <a href="index.html?via=check#scope">see the $99 diagnostic</a>.</p></details>
 <details><summary>What if I only have a few test orders?</summary><p>The <a href="check.html">free test worksheet</a> lets you paste up to 250 rows per side, mark exclusions and print your results. If the totals differ after a promotion, <a href="shopify-vs-ga4-revenue.html">try the discount example</a>.</p></details>
 </section>

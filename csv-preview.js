@@ -134,12 +134,19 @@ const ExportPrep = (() => {
     'event_name,transaction_id,value,currency\npurchase,#001,86,USD\npurchase,#002,80,USD\n'+
     'purchase,#002,80,USD\npurchase,#004,140,USD\npurchase,#005,152,USD\npurchase,#006,52,USD\npurchase,#007,20,USD'
   ];
+  const reportSample=[
+    '# Fictional store · property currency USD',
+    'Transaction ID,Ecommerce purchases,Ecommerce purchase quantity,Purchase revenue',
+    'Grand total,7,9,610.00',
+    '#001,1,3,86.00','#002,2,2,160.00','#004,1,1,140.00',
+    '#005,1,1,152.00','#006,1,1,52.00','#007,1,1,20.00'
+  ].join('\r\n');
   const norm=s=>s.trim().toLowerCase().replace(/[ _.-]/g,'');
   function stop(source,line,why) {
     throw Error(source+' row '+line+' '+why);
   }
   // Parse quoted commas, escaped quotes and multiline notes without keeping the whole grid.
-  function scan(raw,source,header,row) {
+  function scan(raw,source,header,row,report=false) {
     if (typeof raw!=='string'||raw.length>maxBytes) throw Error(source+' needs a file under 16 MB.');
     raw=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
     if (/[\u0000-\u0008\u000b-\u001f\u007f\ufffd]/.test(raw)) throw Error('Save '+source+' as UTF-8 text.');
@@ -147,7 +154,7 @@ const ExportPrep = (() => {
     while(start<raw.length) {
       const eol=raw.indexOf('\n',start);
       const prefix=raw.slice(start,eol<0?raw.length:eol).trim();
-      if(prefix && !(source==='GA4' && /^#(?:\s|$)/.test(prefix)))break;
+      if(prefix && !(source==='GA4' && /^#(?:\s|$|---)/.test(prefix)))break;
       start=eol<0?raw.length:eol+1;
       line++;
     }
@@ -172,6 +179,13 @@ const ExportPrep = (() => {
         if(cells.length!==1||cells[0]){
           if(!cols){cols=cells.length;header(cells.map(norm));}
           else{
+            // Some report summaries have a trailing label outside the header.
+            if(report&&cells.length===cols+1&&/^grand total$/i.test(cells[cols])){
+              cells.pop();
+              row(cells,first,true);
+              first=++line;cells=[];
+              continue;
+            }
             if(cells.length!==cols)stop(source,first,'has a different column count from its header. Check the delimiter and quotes.');
             if(++rows>maxRows)throw Error('Use at most 10,000 data rows per file, including extra line items.');
             row(cells,first);
@@ -209,8 +223,14 @@ const ExportPrep = (() => {
     if(!/^[a-z]{3}$/i.test(raw))stop(source,line,'needs a three-letter currency code.');
     return raw.toUpperCase();
   }
-  function pair(orders,events,by='name',noHash=false) {
+  function pair(orders,events,by='name',noHash=false,reportCurrency=null) {
     if(!['id','name'].includes(by))throw Error('Choose the Shopify ID type.');
+    const report=reportCurrency===null?null:{
+      code:String(reportCurrency).trim().toUpperCase(),summaries:0,zero:0,unknown:0,grouped:new Map()
+    };
+    if(report&&(!/^[A-Z]{3}$/.test(report.code)||
+        (typeof Intl.supportedValuesOf==='function'&&!Intl.supportedValuesOf('currency').includes(report.code))))
+      throw Error('Enter the three-letter reporting currency from GA4 property settings, for example USD or EUR.');
     const stats={items:0,excluded:0,ignored:0,nonPurchases:0,orders:0,events:0};
     const left=['order_id,subtotal,currency'],right=['transaction_id,value,currency'];
     const map=new Map(),lines=new Map(),excluded=new Set();
@@ -250,26 +270,81 @@ const ExportPrep = (() => {
       stats.orders++;
     });
     if(!stats.orders)throw Error('No paid orders remain. Check cancellations, financial status and refunds.');
-    let event;
+    let event,purchases,detailRows=0;
+    const seenReportIDs=new Set();
     scan(events,'GA4',head=>{
       const col=(a,b)=>column(head,'GA4',a,b);
       key=col(['transaction_id','ecommerce.transaction_id']);
-      total=col(['value','event value','purchase revenue','ecommerce.purchase_revenue']);
-      code=col(['currency','currency code','event currency']);
+      purchases=col(['Ecommerce purchases'],true);
+      if(!report&&purchases>=0)
+        throw Error('Choose GA4 Transactions report and enter the reporting currency. A report row can group purchases.');
+      total=col(report?['Purchase revenue']:['value','event value','purchase revenue','ecommerce.purchase_revenue']);
+      code=col(['currency','currency code','event currency'],!!report);
       event=col(['event_name'],true);
-    },(r,n)=>{
+      if(report&&purchases<0)throw Error('Keep Ecommerce purchases in the Transactions report. Purchase quantity counts items.');
+      if(report&&event>=0)throw Error('Use the Transactions report without an Event name breakdown, or choose purchase rows.');
+    },(r,n,summary=false)=>{
+      if(report){
+        if(summary||/^grand total$/i.test(r[key])){
+          if((summary&&r[key]&&!/^grand total$/i.test(r[key]))||report.summaries)
+            stop('GA4',n,'has an ambiguous summary. Export a single report without comparisons.');
+          report.summaries++;
+          return;
+        }
+        if(!/^(?:0|[1-9]\d{0,8})$/.test(r[purchases]))
+          stop('GA4',n,'needs a whole number in Ecommerce purchases. Remove totals and any extra tables.');
+        if(!r[key])stop('GA4',n,'has a blank transaction ID. Check for an unlabeled total or missing ID.');
+        detailRows++;
+        if(code>=0&&currency(r[code],'GA4',n)!==report.code)
+          stop('GA4',n,'has a currency different from the report setting. Check the property and export.');
+        if(/^\((?:not set|other)\)$/i.test(r[key])){
+          if(Number(r[purchases])===0&&/^0+(?:[.,]0+)?$/.test(r[total]))report.zero++;
+          else report.unknown++;
+          return;
+        }
+      }
       if(event>=0&&!r[event])stop('GA4',n,'has no event name. Check the purchase filter.');
       if(event>=0&&r[event]!=='purchase'){stats.nonPurchases++;return;}
       const id=idOf(r[key],'GA4',n,noHash);
       if(excluded.has(id)){stats.ignored++;return;}
+      if(report){
+        if(seenReportIDs.has(id))stop('GA4',n,'repeats a report ID. Remove breakdowns and date comparisons, then export again.');
+        seenReportIDs.add(id);
+        if(r[purchases]==='0'){
+          if(!/^0+(?:[.,]0+)?$/.test(r[total]))stop('GA4',n,'has revenue without a purchase. Check refunds and the reporting dates.');
+          report.zero++;
+          return;
+        }
+      }
       const ref=alias(id);
       lines.get(ref).events.push(n);
-      right.push([ref,money(r[total],'GA4',n),currency(r[code],'GA4',n)].join(','));
+      if(report&&Number(r[purchases])>1)report.grouped.set(ref,Number(r[purchases]));
+      // Accept zero-padded six-place exports. Never round a fractional cent.
+      const value=report?r[total].replace(/^(\d{1,9}[.,]\d{2})0000$/,'$1'):r[total];
+      right.push([ref,money(value,'GA4',n),report?report.code:currency(r[code],'GA4',n)].join(','));
       stats.events++;
-    });
-    return {files:[left.join('\r\n'),right.join('\r\n')],stats,lines};
+    },!!report);
+    if(report&&!detailRows)throw Error('There are no detail rows in this GA4 report. Export the transaction IDs for one period.');
+    return {files:[left.join('\r\n'),right.join('\r\n')],stats,lines,report};
   }
-  return Object.freeze({pair,maxBytes,sample});
+  function findings(pair,calculator){
+    const data=calculator.compare(...pair.files);
+    if(!pair.report)return data;
+    data.counts.grouped=pair.report.grouped.size;
+    for(const row of data.rows){
+      const occurrences=pair.report.grouped.get(row.id);
+      if(!occurrences)continue;
+      if(row.tags.includes('matched')){
+        row.tags=[];
+        data.counts.matched--;
+        data.review++;
+      }
+      row.tags.unshift('grouped');
+      row.purchases=occurrences;
+    }
+    return data;
+  }
+  return Object.freeze({pair,findings,maxBytes,sample,reportSample});
 })();
 
 const el=id=>document.getElementById(id);
@@ -284,6 +359,7 @@ if(['ads','roas','check','home','discount'].includes(route)){
 let generation=0;
 let savedPair=null;
 const exportMode=()=>el('shop').checked;
+const reportMode=()=>exportMode()&&el('ga-format').value==='report';
 const count=(n,word)=>n.toLocaleString('en-US')+' '+word+(n===1?'':'s');
 function append(parent,kind,label){
   const node=document.createElement(kind);
@@ -294,7 +370,8 @@ function append(parent,kind,label){
 function reset(){
   generation++;
   savedPair=null;
-  for(const id of ['ask-check','prepared','exclusions'])el(id).hidden=true;
+  for(const id of ['ask-check','prepared','exclusions','report-notice','switch-report'])el(id).hidden=true;
+  el('report-notice').replaceChildren();
   el('exclusions').replaceChildren();
   el('run').disabled=!fields.every(field=>field.files.length);
   el('notice').textContent='';
@@ -309,6 +386,7 @@ function reset(){
 function clear(){
   for(const field of fields)field.value='';
   el('hash').checked=false;
+  el('report-code').value='';
   for(const url of exampleUrls)URL.revokeObjectURL(url);
   exampleUrls.clear();
   reset();
@@ -326,26 +404,30 @@ function explain(data,demo){
 }
 function render(data,demo=false,prepared=null){
   const {counts,rows,orderRows,eventRows,review}=data;
+  const report=prepared?.report;
+  const blocked=!!report&&(report.grouped.size>0||report.unknown>0);
   el('mode').textContent=demo?'Fictional example':'Your comparison';
-  el('size').textContent=count(orderRows,'order')+' · '+count(eventRows,'purchase row');
+  el('size').textContent=count(orderRows,'order')+' · '+count(eventRows,report?'report row':'purchase row');
   el('headline').textContent=review?count(review,'ID')+' to review':(rows.length===1?'One matching ID':'All '+count(rows.length,'ID')+' match');
+  if(report?.unknown&&!review)el('headline').textContent='Check unidentified purchases';
   el('track').max=rows.length;
   el('track').value=counts.matched;
   append(el('legend'),'strong',counts.matched.toLocaleString('en-US')+' matched');
   append(el('legend'),'span',count(rows.length,'distinct ID'));
-  for(const tag of ['missing','extra','repeat','currency','value']){
+  for(const tag of ['missing','extra',report?'grouped':'repeat','currency','value']){
     const stat=append(el('numbers'),'div','');
     append(stat,'strong',counts[tag].toLocaleString('en-US'));
-    append(stat,'span',Match.issues[tag][0]);
+    append(stat,'span',tag==='grouped'?'Grouped purchases':Match.issues[tag][0]);
   }
   el('overlap').textContent=review>3?'Showing three examples. One ID can have several issues.':review?'One ID can have several issues.':'All amounts and currencies agree.';
+  if(report?.unknown&&!review)el('overlap').textContent='Identified rows agree. Some GA4 rows could not be compared.';
   let shown=0;
   for(const row of rows){
     if(!row.tags.includes('matched')){
       const line=append(el('examples'),'div','');
       line.className='finding';
       append(line,'code',row.id);
-      append(line,'span',row.tags.map(tag=>Match.issues[tag][0]).join(' · '));
+      append(line,'span',row.tags.map(tag=>tag==='grouped'?count(row.purchases,'purchase')+' in one row':Match.issues[tag][0]).join(' · '));
       const delta=row.delta;
       append(line,'small',delta===null?'Mixed currencies':(delta>0?'+':delta<0?'−':'')+Match.fmt(Math.abs(delta))+' '+row.code);
       if(prepared){
@@ -359,18 +441,34 @@ function render(data,demo=false,prepared=null){
       if(++shown===3)break;
     }
   }
-  if(shown)el('overlap').textContent+=' Differences show purchases minus orders.';
+  if(shown)el('overlap').textContent+=report?' Differences show GA4 revenue minus order subtotals.':' Differences show purchases minus orders.';
   el('interpret').textContent=explain(data,demo);
+  if(report){
+    if(demo)el('interpret').textContent='Both totals are $590 after exclusions. Two purchases group under one ID, a $100 order is absent and one value is $20 high.';
+    else if(report.unknown)el('interpret').textContent='Some revenue or purchases have no usable transaction ID. Check the unassigned rows before treating any order as missing.';
+    else if(report.grouped.size)el('interpret').textContent='GA4 groups multiple purchases under one ID. Check the underlying requests and refunds before interpreting the amount.';
+    else if(!review)el('interpret').textContent='Each included order matches one purchase in this report. A report cannot show every tag request or what Google Ads used for bidding.';
+    if(blocked){
+      const reasons=[];
+      if(report.grouped.size)reasons.push(count(report.grouped.size,'grouped ID'));
+      if(report.unknown)reasons.push(count(report.unknown,'unidentified row'));
+      el('report-notice').textContent='Prepared files unavailable. Review '+reasons.join(' and ')+'. Use individual purchase rows with valid IDs to prepare accurate files.';
+      el('report-notice').hidden=false;
+    }
+  }
   if(prepared){
     const s=prepared.stats;
-    el('exclusions').textContent='Skipped '+count(s.items,'extra item row')+', '+count(s.excluded,'ineligible order')+', '+count(s.ignored,'related purchase row')+' and '+count(s.nonPurchases,'non-purchase event')+'.';
-    el('exclusions').hidden=false;
-    if(!demo){
+    const skipped=[[s.items,'extra item row'],[s.excluded,'ineligible order'],[s.ignored,'related purchase row'],[s.nonPurchases,'non-purchase event']];
+    if(report)skipped.push([report.summaries,'grand total'],[report.zero,'zero-purchase row'],[report.unknown,'unidentified row']);
+    const labels=skipped.filter(([n])=>n).map(([n,label])=>count(n,label));
+    el('exclusions').textContent=((report?'Report currency '+report.code+'. ':'')+(labels.length?'Skipped '+labels.join(', ')+'.':'')).trim();
+    el('exclusions').hidden=!el('exclusions').textContent;
+    if(!demo&&!blocked){
       savedPair=prepared.files;
       el('prepared').hidden=false;
     }
   }
-  el('ask-check').hidden=demo||!review;
+  el('ask-check').hidden=demo||(!review&&!blocked);
   el('findings').hidden=false;
 }
 function showResult(){
@@ -386,20 +484,23 @@ async function run(){
   if(el('run').disabled)return;
   const version=generation,ignoreHash=el('hash').checked;
   const shop=exportMode(),join=el('join').value;
+  const reportCode=reportMode()?el('report-code').value:null;
   el('run').disabled=true;
   el('headline').textContent='Reading your files…';
   try{
     const [orders,events]=await Promise.all(fields.map(f=>read(f.files[0],shop)));
     if(version!==generation)return;
     if(shop){
-      const pair=ExportPrep.pair(orders,events,join,ignoreHash);
-      render(Match.compare(...pair.files),false,pair);
+      const pair=ExportPrep.pair(orders,events,join,ignoreHash,reportCode);
+      render(ExportPrep.findings(pair,Match),false,pair);
     }else render(Match.compare(orders,events,ignoreHash));
     showResult();
   }catch(error){
     if(version!==generation)return;
     reset();
     el('notice').textContent=error.message;
+    el('switch-report').hidden=!error.message.startsWith('Choose GA4 Transactions report');
+    if(error.message.startsWith('Enter the three-letter'))el('report-code').focus();
     el('headline').textContent='Check the files and try again.';
   }finally{
     if(version===generation)el('run').disabled=false;
@@ -409,8 +510,8 @@ function demo(move=true){
   clear();
   if(exportMode()){
     el('join').value='name';
-    const pair=ExportPrep.pair(...ExportPrep.sample);
-    render(Match.compare(...pair.files),true,pair);
+    const pair=reportMode()?ExportPrep.pair(ExportPrep.sample[0],ExportPrep.reportSample,'name',false,'USD'):ExportPrep.pair(...ExportPrep.sample);
+    render(ExportPrep.findings(pair,Match),true,pair);
   }else render(Match.compare(Match.sample[0],Match.sample[1]),true);
   if(move)showResult();
 }
@@ -420,7 +521,10 @@ function format(){
   el('shop-intro').hidden=!shop;
   el('simple-intro').hidden=shop;
   el('order-fields').textContent=shop?'Orders CSV · English column names':'order_id,subtotal,currency';
-  el('event-fields').textContent=shop?'transaction_id, value, currency + optional event_name':'transaction_id,value,currency';
+  el('event-fields').textContent=reportMode()?'Transaction ID, Ecommerce purchases, Purchase revenue':shop?'transaction_id, value, currency + optional event_name':'transaction_id,value,currency';
+  el('report-setting').hidden=el('report-tip').hidden=!reportMode();
+  el('report-code').required=reportMode();
+  el('report-code').value='';
   el('limits').textContent=shop?'10,000 data rows including items · 16 MB per file · UTF-8':'Up to 10,000 rows and 3 MB per file. UTF-8 text.';
 }
 function download(text,name){
@@ -436,7 +540,8 @@ function download(text,name){
 for(const [i,field] of fields.entries()){
   field.addEventListener('change',reset);
   el('get-'+field.id).addEventListener('click',()=>{
-    download((exportMode()?ExportPrep:Match).sample[i],'fictional-'+field.id+'.csv');
+    const reportFile=i===1&&reportMode();
+    download(reportFile?ExportPrep.reportSample:(exportMode()?ExportPrep:Match).sample[i],reportFile?'fictional-transactions-USD.csv':'fictional-'+field.id+'.csv');
   });
   el('save-'+field.id).addEventListener('click',()=>{
     if(savedPair)download(savedPair[i],'prepared-'+field.id+'.csv');
@@ -444,11 +549,26 @@ for(const [i,field] of fields.entries()){
 }
 for(const option of [el('shop'),el('simple')])option.addEventListener('change',format);
 el('join').addEventListener('change',reset);
+el('ga-format').addEventListener('change',format);
+el('report-code').addEventListener('input',reset);
+function chooseReport(){
+  if(!reportMode()){
+    el('shop').checked=true;
+    el('ga-format').value='report';
+    format();
+  }
+  el('report-code').focus();
+}
+for(const id of ['switch-report','use-report','report-shortcut'])el(id).addEventListener('click',chooseReport);
+el('field-guide').addEventListener('click',()=>{el('export-guide').open=true;});
+el('open-report-guide').addEventListener('click',()=>{el('report-guide').open=true;});
 el('use-export').addEventListener('click',()=>{
   if(!exportMode()){el('shop').checked=true;format();}
 });
-const exportsRequested=location.hash==='#shopify-export';
+const exportsRequested=['#shopify-export','#ga4-report'].includes(location.hash);
 if(exportsRequested)el('shop').checked=true;
+if(location.hash==='#ga4-report')el('ga-format').value='report';
+if(location.hash==='#report-guide')el('report-guide').open=true;
 format();
 el('hash').addEventListener('change',reset);
 el('run').addEventListener('click',run);

@@ -17,7 +17,17 @@
 .pair-actions{display:flex;gap:10px;flex-wrap:wrap}
 .pair-actions .outline{background:#f6faed;color:var(--ink);padding:11px 15px}
 .pair-actions .outline:hover{background:var(--leaf)}
-#export-guide{border:1px solid #bfd1be;background:#fffefa;border-radius:13px;padding:16px 21px}
+#export-guide,#report-guide{border:1px solid #bfd1be;background:#fffefa;border-radius:13px;padding:16px 21px;margin-bottom:12px}
+#report-guide ol{max-width:840px;padding-left:22px}
+#report-guide li{margin-bottom:10px}
+.ga-source{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;scroll-margin-top:150px}
+.ga-source>div{min-width:0}
+#report-code{display:block;font-size:16px;margin:4px 0 14px;width:128px;border:1px solid #afc4b4;background:#fff;border-radius:8px;line-height:20px;padding:9px;text-transform:uppercase}
+#report-code::placeholder{text-transform:none}
+#report-tip{margin-top:0;font-size:14px}
+#report-notice{font-size:15px;padding:14px 16px;background:#f8edc6;color:#453318;border-radius:10px;margin:15px 0 0}
+#switch-report{margin-top:8px;text-align:left}
+@media(max-width:540px),(min-width:931px) and (max-width:1080px){.ga-source{grid-template-columns:minmax(0,1fr);gap:0}#report-code{width:100%}}
 .intro-csv {padding:48px 0 32px}
 .intro-csv h1 {font-size:clamp(44px,5.15vw,72px);margin:0 0 17px}
 .intro-csv p {font-size:19px;max-width:815px;margin:0;text-wrap:pretty}

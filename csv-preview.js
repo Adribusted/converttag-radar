@@ -13,6 +13,7 @@ const Match = (() => {
     missing: ['Order only', 'Check the date range, consent, stream and ID format. Trace a controlled order before concluding the event failed.'],
     extra: ['Event only', 'Check whether this ID belongs to another date, store or test run. Compare the order ID format before investigating the tag.'],
     repeat: ['Repeated ID', 'Inspect the request times, destinations and triggers. Test a confirmation reload. Repeated rows alone do not prove an extra sale.'],
+    grouped: ['Grouped purchases', 'GA4 reports several purchases under one ID. Inspect individual events and refunds before interpreting the combined amount.'],
     currency: ['Currency differs', 'Check the checkout currency and the reporting currency. Compare like currencies before interpreting any value difference.'],
     value: ['Value differs', 'Check discounts, shipping and tax against the agreed basis. Recreate the cart with a known discount.'],
     matched: ['Matched', 'One row per source, with the same ID, amount and currency. This does not verify attribution.']
@@ -226,7 +227,7 @@ const ExportPrep = (() => {
   function pair(orders,events,by='name',noHash=false,reportCurrency=null) {
     if(!['id','name'].includes(by))throw Error('Choose the Shopify ID type.');
     const report=reportCurrency===null?null:{
-      code:String(reportCurrency).trim().toUpperCase(),summaries:0,zero:0,unknown:0,grouped:new Map()
+      code:String(reportCurrency).trim().toUpperCase(),summaries:0,zero:0,unknown:0,unknownLines:[],grouped:new Map()
     };
     if(report&&(!/^[A-Z]{3}$/.test(report.code)||
         (typeof Intl.supportedValuesOf==='function'&&!Intl.supportedValuesOf('currency').includes(report.code))))
@@ -299,7 +300,7 @@ const ExportPrep = (() => {
           stop('GA4',n,'has a currency different from the report setting. Check the property and export.');
         if(/^\((?:not set|other)\)$/i.test(r[key])){
           if(Number(r[purchases])===0&&/^0+(?:[.,]0+)?$/.test(r[total]))report.zero++;
-          else report.unknown++;
+          else {report.unknown++;report.unknownLines.push(n);}
           return;
         }
       }
@@ -325,14 +326,21 @@ const ExportPrep = (() => {
       stats.events++;
     },!!report);
     if(report&&!detailRows)throw Error('There are no detail rows in this GA4 report. Export the transaction IDs for one period.');
-    return {files:[left.join('\r\n'),right.join('\r\n')],stats,lines,report};
+    return {files:[left.join('\r\n'),right.join('\r\n')],stats,lines,report,by,noHash};
   }
   function findings(pair,calculator){
     const data=calculator.compare(...pair.files);
-    if(!pair.report)return data;
-    data.counts.grouped=pair.report.grouped.size;
+    data.dropHash=pair.noHash;
+    data.source={by:pair.by,stats:pair.stats,report:pair.report};
+    if(pair.report)data.counts.grouped=pair.report.grouped.size;
     for(const row of data.rows){
+      // Match sees normalized inputs. Restore physical start lines before rendering or exporting.
+      const source=pair.lines.get(row.id);
+      if(row.order)row.order.line=source.order;
+      row.events.forEach((event,i)=>{event.line=source.events[i]});
+      if(!pair.report)continue;
       const occurrences=pair.report.grouped.get(row.id);
+      row.purchases=occurrences||row.events.length;
       if(!occurrences)continue;
       if(row.tags.includes('matched')){
         row.tags=[];
@@ -340,7 +348,6 @@ const ExportPrep = (() => {
         data.review++;
       }
       row.tags.unshift('grouped');
-      row.purchases=occurrences;
     }
     return data;
   }

@@ -29,7 +29,7 @@
 <section class="intro-csv" id="shopify-export">
 <div class="eyebrow"><i></i>Free CSV check · Runs locally</div>
 <h1>Do your Shopify orders <em>match GA4?</em></h1>
-<p>Compare orders by transaction ID. Count discrepancies and inspect up to three examples. Your files stay on this device.</p>
+<p>Check which purchases are missing, repeated or recorded at a different value, even when the totals match. See up to three examples free. Your files stay on this device.</p>
 </section>
 <noscript>Enable JavaScript for local comparisons. You can still read the file guide below.</noscript>
 <div class="workbench">
@@ -77,6 +77,11 @@
 <div id="findings" hidden>
 <progress id="track" max="1" value="0" aria-hidden="true"></progress>
 <div id="legend"></div>
+<details class="balance" id="balance" hidden>
+<summary id="balance-title"></summary>
+<div id="balance-lines"></div>
+<p>We subtract each order subtotal from its purchase rows. An absent side counts as zero. These differences alone can’t tell you whether a sale was lost.</p>
+</details>
 <div id="numbers"></div>
 <p id="overlap">One ID can have several issues.</p>
 <div id="examples"></div>
@@ -84,6 +89,15 @@
 <p id="interpret"></p>
 <div id="exclusions" hidden></div>
 <p id="report-notice" hidden></p>
+<details class="handoff" id="handoff" hidden>
+<summary>Draft a question using counts only</summary>
+<p>Send Adrian a short question for one free check. The draft includes counts only. Review it before sharing. Leave out customer details and files.</p>
+<label for="question">Your draft</label>
+<textarea rows="5" id="question" readonly spellcheck="false" autocomplete="off"></textarea>
+<button type="button" id="copy-question">Copy question</button>
+<p id="copy-status" role="status"></p>
+<p>Paste your question into an email to <a href="mailto:amanda@converttag.com?subject=Shopify%20purchase%20check%20%2F%20CSV">amanda@converttag.com</a>. The separate form below clears the comparison and receives none of your results.</p>
+</details>
 <a class="ask-link" id="ask-check" hidden href="index.html?via=check#ask">Ask Adrian for a free check →</a>
 </section>
 </div>
@@ -92,10 +106,10 @@
 <p>Each file contains matching aliases, amounts and currencies. Keep this pair together. Aliases depend on row order and may change on the next run. Keep amounts and files private.</p></div>
 <div class="pair-actions"><button class="outline" id="save-orders">Orders CSV ↓</button><button class="outline" id="save-events">Purchases CSV ↓</button></div>
 </section>
-<section class="next" aria-labelledby="next-title">
+<section class="next" id="report-options" aria-labelledby="next-title">
 <div><div class="kicker">Order Match · Desktop download</div>
 <h2 id="next-title">Need a report for a client?</h2>
-<p>Open the original exports offline to keep the Shopify and GA4 line numbers. Search every alias, save the exceptions or source lines and print a report with your business name. Grouped purchases stay flagged. Resolve unidentified purchases before printing.</p></div>
+<p id="report-benefit">Open the original exports offline to keep the Shopify and GA4 line numbers. Search every alias, save the exceptions or source lines and print a report with your business name. Grouped purchases stay flagged. Resolve unidentified purchases before printing.</p></div>
 <div class="price"><a class="primary" data-product href="order-match.html?via=csv">See Order Match · $19 →</a>
 <a class="plain" href="order-match-example.pdf">Sample report ↗</a><small>One payment in USD · One business</small></div>
 </section>
@@ -137,7 +151,7 @@ D-102,80.00,USD</pre>
 <p>Check whether the tag sends a store order number or a different ID. Replace the same ID with the same alias in both files. Keep leading zeros and letter case. A missing row may reflect consent, a reporting delay or a different ID format.</p>
 <p>Use commas, semicolons or tabs. Include a header. Omit currency symbols and thousands separators. Use non-negative amounts with up to two decimal places.</p></article>
 </div>
-<details><summary>What stays private?</summary><p>Your browser reads the files in memory. This page has no analytics and makes no network requests when you compare files. No results carry over to checkout or a request for help. Clear the comparison when you finish. Files you download remain on your device. The sample downloads use fictional data only.</p></details>
+<details><summary>What stays private?</summary><p>Your browser reads the files in memory. This page has no analytics and makes no network requests when you compare files. No results go to checkout or the free check form. The optional question includes counts only. You choose whether to copy or send it. Clearing the comparison removes it from this page. Your clipboard, downloaded files and messages are separate. The sample downloads use fictional data only.</p></details>
 <details><summary>Can this tell me if Ads counted a sale twice?</summary><p>A repeated row is a reason to inspect the underlying requests. A grouped report can split a transaction across rows. GA4 can also <a href="https://support.google.com/analytics/answer/12313109" rel="noreferrer">filter repeated transaction IDs</a>. A CSV alone cannot establish what Ads used for bidding. For a live tag and campaign review, <a href="index.html?via=check#scope">see the $99 diagnostic</a>.</p></details>
 <details><summary>What if I only have a few test orders?</summary><p>The <a href="check.html">free test worksheet</a> lets you paste up to 250 rows per side, mark exclusions and print your results. If the totals differ after a promotion, <a href="shopify-vs-ga4-revenue.html">try the discount example</a>.</p></details>
 </section>

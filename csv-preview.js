@@ -356,6 +356,8 @@ const ExportPrep = (() => {
 
 const el=id=>document.getElementById(id);
 const fields=[el('orders'),el('events')];
+const reportTitle=el('next-title').textContent;
+const reportBenefit=el('report-benefit').textContent;
 const exampleUrls=new Set();
 const route=new URLSearchParams(location.search).get('via');
 if(['ads','roas','check','home','discount'].includes(route)){
@@ -377,7 +379,13 @@ function append(parent,kind,label){
 function reset(){
   generation++;
   savedPair=null;
-  for(const id of ['ask-check','prepared','exclusions','report-notice','switch-report'])el(id).hidden=true;
+  for(const id of ['ask-check','prepared','exclusions','report-notice','switch-report','balance','handoff'])el(id).hidden=true;
+  el('balance').open=el('handoff').open=false;
+  el('question').value='';
+  el('copy-question').disabled=false;
+  el('report-options').hidden=false;
+  el('next-title').textContent=reportTitle;
+  el('report-benefit').textContent=reportBenefit;
   el('report-notice').replaceChildren();
   el('exclusions').replaceChildren();
   el('run').disabled=!fields.every(field=>field.files.length);
@@ -386,7 +394,7 @@ function reset(){
   el('size').textContent='';
   el('headline').textContent=el('run').disabled?'Choose two files to begin.':'Ready to compare.';
   el('findings').hidden=true;
-  for(const key of ['legend','numbers','examples','interpret'])el(key).replaceChildren();
+  for(const key of ['legend','numbers','examples','interpret','balance-lines','balance-title','copy-status'])el(key).replaceChildren();
   el('track').max=1;
   el('track').value=0;
 }
@@ -409,6 +417,91 @@ function explain(data,demo){
   if(c.missing||c.extra)return 'Check the dates, time zone, consent and ID formats. Trace one order through checkout before concluding that an event failed.';
   return 'Compare the item subtotals after discounts. Check whether tax or shipping was included on just one side.';
 }
+// Net changes are meaningful only for comparable rows in one currency at a time.
+function balance(data,report){
+  if(report?.unknown||data.counts.currency||!data.eventRows||data.counts.missing===data.orderRows)return;
+  const amounts=new Map(data.totals.map(t=>[t.code,{...t,above:0,below:0}]));
+  for(const row of data.rows){
+    const bucket=amounts.get(row.code);
+    if(row.delta>0)bucket.above+=row.delta;
+    if(row.delta<0)bucket.below-=row.delta;
+  }
+  const formatter=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const money=n=>formatter.format(n/100);
+  const signed=n=>(n<0?'−':n>0?'+':'')+money(Math.abs(n));
+  const first=amounts.values().next().value;
+  const net=first.events-first.orders;
+  const heading=amounts.size>1?'Compare totals by currency':
+    net!==0?'Net difference · '+signed(net)+' '+first.code:
+    first.above?'The totals match. See what cancels out.':
+    data.review?'The totals match. Check the ID counts.':'See matching totals';
+  el('balance-title').textContent=heading;
+  const parent=el('balance-lines');
+  for(const t of Array.from(amounts.values()).slice(0,6)){
+    const line=append(parent,'section','');
+    if(Math.max(t.events,t.orders)>=1_000_000_000)line.className='wide';
+    append(line,'h3',t.code);
+    for(const [label,value] of [['Orders',money(t.orders)],[report?'GA4 report':'Purchases',money(t.events)],['Difference',signed(t.events-t.orders)]]){
+      append(append(line,'div',label),'strong',value);
+    }
+    if(t.above&&t.below){
+      const text='Purchases are '+money(t.above)+' higher across some IDs and '+money(t.below)+' lower across others.';
+      append(line,'p',text).className='offset';
+    }
+  }
+  if(amounts.size>6)append(parent,'p','Showing 6 of '+count(amounts.size,'currency group')+'. Compare smaller files to inspect each currency.');
+  el('balance').hidden=false;
+}
+// Build from fixed labels and integer counts alone. No pasted strings, identifiers or money.
+function buildQuestion(data,report){
+  const c=data.counts;
+  const parts=[
+    [c.missing,'ID','only in orders'],[c.extra,'ID','only in purchases'],
+    [report?c.grouped:c.repeat,'ID',report?'with grouped purchases':'repeated in purchases'],
+    [c.value,'ID','with a value difference'],[c.currency,'ID','with a currency difference'],
+    [report?.unknown,'report row','without a usable ID']
+  ].filter(([n])=>n).map(([n,label,detail])=>count(n,label)+' '+detail);
+  if(!parts.length)return;
+  const side=report?'GA4 Transactions report':'purchase file';
+  const list=parts.length>1?parts.slice(0,-1).join(', ')+' and '+parts.at(-1):parts[0];
+  el('question').value='Hi Adrian, I compared '+count(data.orderRows,'order')+
+    ' with '+count(data.eventRows,'eligible row')+' in my '+side+'. I found '+list+'.'+
+    (parts.length>1?' Counts can overlap.':'')+' Could you suggest one free check to try first?';
+  el('handoff').hidden=false;
+  el('ask-check').hidden=false;
+}
+async function copyQuestion(){
+  const field=el('question'),button=el('copy-question');
+  if(!field.value||el('handoff').hidden||!el('handoff').open||button.disabled)return;
+  const version=generation;
+  button.disabled=true;
+  try{
+    await navigator.clipboard.writeText(field.value);
+    if(version===generation)el('copy-status').textContent='Question copied. Review it in your email app before sending.';
+  }catch{
+    if(version!==generation)return;
+    field.focus();
+    field.select();
+    el('copy-status').textContent='Select Copy on your device to copy the highlighted draft.';
+  }finally{
+    if(version===generation)button.disabled=false;
+  }
+}
+function reportOptions(data,prepared){
+  const report=prepared?.report;
+  if(report?.unknown||!data.eventRows||data.counts.missing===data.orderRows){
+    el('report-options').hidden=true;
+    return;
+  }
+  if(!data.review)return;
+  const ids=count(data.review,'ID');
+  el('next-title').textContent=data.review>3?'See all '+ids+' that need review':'Need to share '+(data.review===1?'this finding?':'these findings?');
+  const coverage=data.review>3?'You’ve seen 3 of '+data.review.toLocaleString('en-US')+'. ':'';
+  const privacy=prepared?'Open the same exports offline to keep the original line numbers and replace IDs with aliases.':
+    'The offline tool keeps the IDs and line numbers from your three-column files. Use anonymous IDs.';
+  const grouped=report?.grouped.size?' Grouped purchases stay flagged.':'';
+  el('report-benefit').textContent=coverage+privacy+' Save every flagged ID in a CSV and print a client summary with up to five examples.'+grouped;
+}
 function render(data,demo=false,prepared=null){
   const {counts,rows,orderRows,eventRows,review}=data;
   const report=prepared?.report;
@@ -421,6 +514,7 @@ function render(data,demo=false,prepared=null){
   el('track').value=counts.matched;
   append(el('legend'),'strong',counts.matched.toLocaleString('en-US')+' matched');
   append(el('legend'),'span',count(rows.length,'distinct ID'));
+  balance(data,report);
   for(const tag of ['missing','extra',report?'grouped':'repeat','currency','value']){
     const stat=append(el('numbers'),'div','');
     append(stat,'strong',counts[tag].toLocaleString('en-US'));
@@ -459,7 +553,9 @@ function render(data,demo=false,prepared=null){
       const reasons=[];
       if(report.grouped.size)reasons.push(count(report.grouped.size,'grouped ID'));
       if(report.unknown)reasons.push(count(report.unknown,'unidentified row'));
-      el('report-notice').textContent='Prepared files unavailable. Review '+reasons.join(' and ')+'. Use individual purchase rows with valid IDs to prepare accurate files.';
+      const where=report.unknown?' Check GA4 '+(report.unknown===1?'line ':'lines ')+report.unknownLines.slice(0,3).join(', ')+(report.unknown>3?' and '+(report.unknown-3)+' more':'')+
+        '. Resolve unidentified rows before buying a report.':'';
+      el('report-notice').textContent='Prepared files unavailable. Review '+reasons.join(' and ')+'.'+where+' Use individual purchase rows with valid IDs to prepare accurate files.';
       el('report-notice').hidden=false;
     }
   }
@@ -475,7 +571,10 @@ function render(data,demo=false,prepared=null){
       el('prepared').hidden=false;
     }
   }
-  el('ask-check').hidden=demo||(!review&&!blocked);
+  if(!demo){
+    buildQuestion(data,report);
+    reportOptions(data,prepared);
+  }
   el('findings').hidden=false;
 }
 function showResult(){
@@ -578,6 +677,7 @@ if(location.hash==='#ga4-report')el('ga-format').value='report';
 if(location.hash==='#report-guide')el('report-guide').open=true;
 format();
 el('hash').addEventListener('change',reset);
+el('copy-question').addEventListener('click',copyQuestion);
 el('run').addEventListener('click',run);
 el('clear').addEventListener('click',()=>{clear();el('orders').focus();});
 el('demo').addEventListener('click',()=>demo());
